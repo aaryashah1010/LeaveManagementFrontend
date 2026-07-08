@@ -24,20 +24,30 @@
             <a href="#" class="nav-item" [class.active]="currentView === 'apply-leave'" (click)="openLeaveForm(); $event.preventDefault()">
                 <mat-icon>post_add</mat-icon> <span class="nav-text">Apply Leave</span>
             </a>
-            <a href="#" class="nav-item"><mat-icon>history</mat-icon> <span class="nav-text">Leave History</span></a>
-            <a href="#" class="nav-item"><mat-icon>calendar_today</mat-icon> <span class="nav-text">Calendar</span></a>
-            <a href="#" class="nav-item">
-                <mat-icon>notifications_none</mat-icon> <span class="nav-text">Notifications</span>
-                <span class="badge">2</span>
+            <a href="#" class="nav-item" [class.active]="currentView === 'leave-history'" (click)="openLeaveHistory(); $event.preventDefault()">
+                <mat-icon>history</mat-icon> <span class="nav-text">Leave History</span>
             </a>
-            <a href="#" class="nav-item"><mat-icon>person_outline</mat-icon> <span class="nav-text">Profile</span></a>
+            <a href="#" class="nav-item" [class.active]="currentView === 'calendar'" (click)="openCalendar(); $event.preventDefault()">
+                <mat-icon>calendar_today</mat-icon> <span class="nav-text">Calendar</span>
+            </a>
+            <a href="#" class="nav-item" [class.active]="currentView === 'notifications'" (click)="openNotifications(); $event.preventDefault()">
+                <mat-icon>notifications_none</mat-icon> <span class="nav-text">Notifications</span>
+                <span *ngIf="unreadNotificationsCount > 0" class="badge">{{ unreadNotificationsCount }}</span>
+            </a>
+            <a href="#" class="nav-item" [class.active]="currentView === 'profile'" (click)="openProfile(); $event.preventDefault()">
+                <mat-icon>person_outline</mat-icon> <span class="nav-text">Profile</span>
+            </a>
         </nav>
 
         <div class="sidebar-footer">
-            <div class="user-avatar">KS</div>
+            <div class="user-avatar">
+                {{ userInitials }}
+            </div>
             <div class="user-info">
                 <span class="name">{{ userName }}</span>
-                <span class="emp-id">EMP-1042</span>
+                <span class="emp-id">
+                    {{ employeeCode }}
+                </span>
             </div>
             <mat-icon class="logout-icon" (click)="logout()" title="Logout">logout</mat-icon>
         </div>
@@ -47,14 +57,29 @@
 
         <header class="top-header">
             <div class="page-title">
-                <h1>{{ currentView === 'dashboard' ? 'Dashboard' : 'Apply Leave' }}</h1>
+                <h1>
+                    <ng-container [ngSwitch]="currentView">
+                        <span *ngSwitchCase="'dashboard'">Dashboard</span>
+                        <span *ngSwitchCase="'apply-leave'">Apply Leave</span>
+                        <span *ngSwitchCase="'leave-history'">Leave History</span>
+                        <span *ngSwitchCase="'calendar'">Calendar</span>
+                        <span *ngSwitchCase="'notifications'">Notifications</span>
+                        <span *ngSwitchCase="'profile'">Profile</span>
+                        <span *ngSwitchDefault>Dashboard</span>
+                    </ng-container>
+                </h1>
                 <!-- REVERTED: Kept the date exactly as it was before -->
                 <p class="date-subtitle">{{ currentDate | date:'EEEE, dd MMMM yyyy' }}</p>
             </div>
             <div class="header-actions">
-                <button class="icon-btn"><mat-icon>notifications_none</mat-icon><span class="dot"></span></button>
-                <div class="profile-dropdown">
-                    <div class="avatar-small">KS</div>
+                <button class="icon-btn" (click)="openNotifications()">
+                    <mat-icon>notifications_none</mat-icon>
+                    <span *ngIf="unreadNotificationsCount > 0" class="dot"></span>
+                </button>
+                <div class="profile-dropdown" (click)="openProfile()">
+                    <div class="avatar-small">
+                        {{ userInitials }}
+                    </div>
                     <span>{{ userName }}</span>
                     <mat-icon>expand_more</mat-icon>
                 </div>
@@ -164,7 +189,7 @@
                     <div class="card">
                         <div class="card-header-flex">
                             <h3 class="card-title">Recent Requests</h3>
-                            <a href="#" class="view-all">View all →</a>
+                            <a href="#" class="view-all" (click)="openLeaveHistory(); $event.preventDefault()">View all →</a>
                         </div>
                         <div class="request-list">
                             <div *ngIf="recentRequests.length === 0" style="color: #64748B; font-size: 13px;">
@@ -181,9 +206,17 @@
                                         Note: {{ req.managerComment }}
                                     </p>
                                 </div>
-                                <span class="status-badge {{ req.statusClass }}">
-                                    <span class="dot"></span> {{ req.status }}
-                                </span>
+                                <div class="req-actions">
+                                    <span class="status-badge {{ req.statusClass }}">
+                                        <span class="dot"></span> {{ req.status }}
+                                    </span>
+                                    <button
+                                        *ngIf="req.status === 'Pending'"
+                                        class="btn-danger"
+                                        (click)="cancelLeave(req.id)">
+                                        Cancel
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -208,6 +241,23 @@
                 (cancel)="cancelLeaveForm()" 
                 (submitForm)="submitLeaveRequest($event)">
             </app-leave-form-dialog>
+
+            <app-leave-history
+                *ngIf="currentView === 'leave-history'"
+                (cancelSuccess)="onLeaveCancelled()">
+            </app-leave-history>
+
+            <app-employee-calendar
+                *ngIf="currentView === 'calendar'">
+            </app-employee-calendar>
+
+            <app-employee-notifications
+                *ngIf="currentView === 'notifications'">
+            </app-employee-notifications>
+
+            <app-employee-profile
+                *ngIf="currentView === 'profile'">
+            </app-employee-profile>
 
         </div>
     </main>

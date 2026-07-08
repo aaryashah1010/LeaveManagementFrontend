@@ -1,0 +1,352 @@
+// Variables — matches the dashboard's design tokens
+$text-main: #1E293B;
+$text-muted: #64748B;
+$border-color: #E2E8F0;
+$primary: #3B82F6;
+$bg-color: #F8FAFC;
+
+/* =====================================================
+   Page Layout
+   ===================================================== */
+.leave-history-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+/* =====================================================
+   Page Header
+   ===================================================== */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  .page-heading {
+    margin: 0 0 4px 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: $text-main;
+  }
+
+  .page-sub {
+    margin: 0;
+    font-size: 13px;
+    color: $text-muted;
+  }
+}
+
+/* =====================================================
+   Controls Bar
+   ===================================================== */
+.controls-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* Search Box */
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: white;
+  border: 1px solid $border-color;
+  border-radius: 10px;
+  padding: 8px 14px;
+  min-width: 260px;
+  transition: border-color 0.2s;
+
+  &:focus-within {
+    border-color: $primary;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+
+  .search-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: $text-muted;
+  }
+
+  .search-input {
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 13px;
+    color: $text-main;
+    width: 100%;
+
+    &::placeholder {
+      color: #94A3B8;
+    }
+  }
+}
+
+/* Filter Pills */
+.filter-pills {
+  display: flex;
+  gap: 8px;
+
+  .pill {
+    padding: 7px 16px;
+    border-radius: 20px;
+    border: 1px solid $border-color;
+    background: white;
+    font-size: 13px;
+    font-weight: 500;
+    color: $text-muted;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &:hover {
+      border-color: $primary;
+      color: $primary;
+    }
+
+    &.active {
+      background: $primary;
+      border-color: $primary;
+      color: white;
+    }
+  }
+}
+
+/* =====================================================
+   States (Loading / Empty)
+   ===================================================== */
+.state-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 32px;
+  background: white;
+  border-radius: 16px;
+  border: 1px solid $border-color;
+  text-align: center;
+
+  .state-icon {
+    font-size: 52px;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 16px;
+
+    &.muted {
+      color: #CBD5E1;
+    }
+
+    &.spin {
+      color: $primary;
+      animation: spin 1s linear infinite;
+    }
+  }
+
+  .state-title {
+    margin: 0 0 6px 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: $text-main;
+  }
+
+  .state-sub {
+    margin: 0;
+    font-size: 13px;
+    color: $text-muted;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    color: $text-muted;
+  }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* =====================================================
+   Table
+   ===================================================== */
+.table-wrapper {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid $border-color;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.leave-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  thead {
+    background: #F8FAFC;
+    border-bottom: 1px solid $border-color;
+
+    th {
+      padding: 14px 16px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: $text-muted;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+  }
+
+  tbody {
+    tr {
+      border-bottom: 1px solid #F1F5F9;
+      transition: background 0.15s;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      &:hover {
+        background: #FAFBFF;
+      }
+    }
+
+    td {
+      padding: 14px 16px;
+      color: $text-main;
+      vertical-align: middle;
+    }
+  }
+}
+
+/* Leave Type Cell */
+.leave-type-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+
+  .type-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+
+    &.approved { background: #10B981; }
+    &.pending  { background: #F97316; }
+    &.rejected { background: #EF4444; }
+  }
+}
+
+/* Date Cells */
+.date-cell {
+  color: $text-muted;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Days Cell */
+.days-cell {
+  font-weight: 500;
+  color: $text-main;
+}
+
+/* Status Badge */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  .badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  &.approved {
+    background: #ECFDF5;
+    color: #16A34A;
+    .badge-dot { background: #16A34A; }
+  }
+
+  &.pending {
+    background: #FFF7ED;
+    color: #F97316;
+    .badge-dot { background: #F97316; }
+  }
+
+  &.rejected {
+    background: #FEF2F2;
+    color: #DC2626;
+    .badge-dot { background: #DC2626; }
+  }
+}
+
+/* Comment Cell */
+.comment-cell {
+  max-width: 220px;
+}
+
+.rejection-comment {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: #DC2626;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+
+  .comment-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+}
+
+.no-comment,
+.no-action {
+  color: #CBD5E1;
+  font-size: 13px;
+}
+
+/* Actions Cell */
+.actions-cell {
+  white-space: nowrap;
+}
+
+.btn-cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid #FECACA;
+  background: #FEF2F2;
+  color: #DC2626;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  mat-icon {
+    font-size: 15px;
+    width: 15px;
+    height: 15px;
+  }
+
+  &:hover {
+    background: #DC2626;
+    color: white;
+    border-color: #DC2626;
+  }
+}

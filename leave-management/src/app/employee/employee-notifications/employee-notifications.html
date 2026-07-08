@@ -1,0 +1,51 @@
+<div class="notifications-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-text">
+      <h2>Notifications</h2>
+      <p class="sub">{{ unreadCount > 0 ? unreadCount + ' unread notification(s)' : 'All caught up' }}</p>
+    </div>
+    <button 
+      *ngIf="unreadCount > 0" 
+      class="mark-all-btn" 
+      (click)="markAllRead()"
+    >
+      <mat-icon>done_all</mat-icon>
+      <span>Mark all read</span>
+    </button>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="notifications.length === 0" class="card empty-state">
+    <mat-icon class="bell-icon">notifications_none</mat-icon>
+    <p>No notifications yet</p>
+  </div>
+
+  <!-- Notifications List -->
+  <div *ngIf="notifications.length > 0" class="notifications-list">
+    <div 
+      *ngFor="let n of notifications" 
+      class="notif-item" 
+      [ngClass]="{ 'unread': !n.read }"
+      (click)="markOneRead(n.id)"
+    >
+      <!-- Icon Indicator -->
+      <div [ngClass]="getIconClass(n.type)">
+        <mat-icon>{{ getIconName(n.type) }}</mat-icon>
+      </div>
+
+      <!-- Content -->
+      <div class="notif-body">
+        <div class="notif-title-row">
+          <p class="title">{{ n.title }}</p>
+          <span *ngIf="!n.read" class="unread-dot"></span>
+        </div>
+        <p class="message">{{ n.message }}</p>
+        <p class="time">{{ n.time }}</p>
+      </div>
+
+    </div>
+  </div>
+
+</div>
