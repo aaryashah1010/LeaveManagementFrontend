@@ -1,0 +1,127 @@
+<div class="leave-history-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h2 class="page-heading">Leave History</h2>
+      <p class="page-sub">All your leave requests, sorted newest first.</p>
+    </div>
+  </div>
+
+  <!-- Controls Bar -->
+  <div class="controls-bar">
+
+    <!-- Search -->
+    <div class="search-box">
+      <mat-icon class="search-icon">search</mat-icon>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search by leave type..."
+        [(ngModel)]="searchTerm"
+        (input)="onSearch()"
+      />
+    </div>
+
+    <!-- Status Filter Pills -->
+    <div class="filter-pills">
+      <button
+        *ngFor="let f of filters"
+        class="pill"
+        [class.active]="activeFilter === f"
+        (click)="setFilter(f)"
+      >
+        {{ f }}
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="state-box">
+    <mat-icon class="state-icon spin">refresh</mat-icon>
+    <p>Loading your leave history...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!isLoading && filteredLeaves.length === 0" class="state-box">
+    <mat-icon class="state-icon muted">event_busy</mat-icon>
+    <p class="state-title">No leaves found</p>
+    <p class="state-sub">
+      {{ activeFilter !== 'All' || searchTerm ? 'Try clearing your filters.' : 'You have not applied for any leave yet.' }}
+    </p>
+  </div>
+
+  <!-- Leave Table -->
+  <div *ngIf="!isLoading && filteredLeaves.length > 0" class="table-wrapper">
+    <table class="leave-table">
+      <thead>
+        <tr>
+          <th>Leave Type</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th>Days</th>
+          <th>Applied On</th>
+          <th>Status</th>
+          <th>Manager Comment</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let leave of filteredLeaves">
+
+          <!-- Leave Type -->
+          <td>
+            <div class="leave-type-cell">
+              <div class="type-dot" [ngClass]="leave.statusClass"></div>
+              <span>{{ leave.leaveType }}</span>
+            </div>
+          </td>
+
+          <!-- Dates -->
+          <td class="date-cell">{{ leave.startDate }}</td>
+          <td class="date-cell">{{ leave.endDate }}</td>
+
+          <!-- Days -->
+          <td class="days-cell">{{ leave.days }} day(s)</td>
+
+          <!-- Applied Date -->
+          <td class="date-cell">{{ leave.appliedDate }}</td>
+
+          <!-- Status Badge -->
+          <td>
+            <span class="status-badge" [ngClass]="leave.statusClass">
+              <span class="badge-dot"></span>
+              {{ leave.status }}
+            </span>
+          </td>
+
+          <!-- Manager Comment (only for Rejected) -->
+          <td class="comment-cell">
+            <span *ngIf="leave.status === 'Rejected' && leave.managerComment" class="rejection-comment">
+              <mat-icon class="comment-icon">info_outline</mat-icon>
+              {{ leave.managerComment }}
+            </span>
+            <span *ngIf="leave.status !== 'Rejected' || !leave.managerComment" class="no-comment">—</span>
+          </td>
+
+          <!-- Actions -->
+          <td class="actions-cell">
+            <button
+              *ngIf="leave.status === 'Pending'"
+              class="btn-cancel"
+              (click)="cancelLeave(leave.id)"
+              title="Cancel this leave request"
+            >
+              <mat-icon>cancel</mat-icon>
+              Cancel
+            </button>
+            <span *ngIf="leave.status !== 'Pending'" class="no-action">—</span>
+          </td>
+
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>

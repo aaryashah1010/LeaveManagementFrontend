@@ -1,0 +1,114 @@
+<div class="calendar-container">
+
+  <!-- Main Grid Layout -->
+  <div class="main-layout">
+    
+    <!-- Calendar Card -->
+    <div class="card calendar-card">
+      
+      <!-- Nav Header -->
+      <div class="calendar-nav">
+        <button class="nav-btn" (click)="prevMonth()" title="Previous Month">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <h3>{{ months[currentMonth] }} {{ currentYear }}</h3>
+        <button class="nav-btn" (click)="nextMonth()" title="Next Month">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+
+      <!-- Calendar Body -->
+      <div class="calendar-body">
+        
+        <!-- Day Names Headers -->
+        <div class="days-header-row">
+          <div *ngFor="let dow of daysOfWeek" class="dow-header">
+            {{ dow }}
+          </div>
+        </div>
+
+        <!-- Cells Grid -->
+        <div class="cells-grid">
+          <div *ngFor="let cell of cells; let idx = index" class="cell-wrapper">
+            <div 
+              *ngIf="cell !== null" 
+              class="day-cell" 
+              [ngStyle]="getCellStyle(cell)"
+              [attr.title]="getHoliday(cell) ? getHoliday(cell)?.name : (isLeaveDay(cell) ? 'On Leave' : '')"
+            >
+              <span class="day-num">{{ cell }}</span>
+              
+              <!-- Indicator Dots -->
+              <span *ngIf="getHoliday(cell) && !isToday(cell)" class="dot holiday-dot"></span>
+              <span *ngIf="isLeaveDay(cell) && !isToday(cell)" class="dot leave-dot"></span>
+            </div>
+            
+            <div *ngIf="cell === null" class="empty-cell"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Legend Footer -->
+      <div class="legend-footer">
+        <div class="legend-item">
+          <span class="legend-color bg-today"></span>
+          <span class="legend-label">Today</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-color bg-leave"></span>
+          <span class="legend-label">On Leave</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-color bg-holiday"></span>
+          <span class="legend-label">Holiday</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Side Panel -->
+    <div class="side-panel">
+      
+      <!-- Holidays Card -->
+      <div class="card side-card">
+        <h4>Holidays in {{ months[currentMonth] }}</h4>
+        
+        <div *ngIf="monthHolidays.length === 0" class="empty-side-state">
+          <p>No holidays this month</p>
+        </div>
+
+        <div *ngIf="monthHolidays.length > 0" class="side-list">
+          <div *ngFor="let h of monthHolidays" class="side-item">
+            <div class="item-icon bg-subtle-blue">
+              <span class="date-number">{{ h.date | date:'d' }}</span>
+            </div>
+            <div class="item-details">
+              <p class="title">{{ h.name }}</p>
+              <p class="subtitle">{{ h.type }} Holiday</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Approved Leaves Card -->
+      <div class="card side-card">
+        <h4>My Approved Leaves</h4>
+        
+        <div *ngIf="myCurrentMonthApprovedLeaves.length === 0" class="empty-side-state">
+          <p>No approved leaves this month</p>
+        </div>
+
+        <div *ngIf="myCurrentMonthApprovedLeaves.length > 0" class="side-list">
+          <div *ngFor="let leave of myCurrentMonthApprovedLeaves" class="approved-leave-pill">
+            <p class="leave-type">{{ leave.leaveType }}</p>
+            <p class="leave-dates">{{ leave.startDate | date:'dd MMM' }} → {{ leave.endDate | date:'dd MMM' }} · {{ leave.days }}d</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
