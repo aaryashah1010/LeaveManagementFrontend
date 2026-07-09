@@ -3,7 +3,7 @@
     <div class="header-section">
         <div class="header-titles">
             <h2>Pending Approvals</h2>
-            <p>{{requests.length}} requests awaiting your decision</p>
+            <p>{{filteredRequests.length}} requests awaiting your decision</p>
         </div>
         <div class="ai-active-badge">
             <mat-icon>auto_awesome</mat-icon>
@@ -11,9 +11,50 @@
         </div>
     </div>
 
+    <!-- Filters & Search Section -->
+    <div class="filters-section" style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
+        <input type="text" [(ngModel)]="searchTerm" placeholder="Search by Name or ID..." style="padding: 8px; border-radius: 4px; border: 1px solid #ccc; flex: 1; min-width: 200px;">
+        
+        <select [(ngModel)]="departmentFilter" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+            <option value="">All Departments</option>
+            <option value="Engineering">Engineering</option>
+            <option value="Marketing">Marketing</option>
+            <option value="HR">HR</option>
+            <option value="Finance">Finance</option>
+        </select>
+        
+        <select [(ngModel)]="leaveTypeFilter" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+            <option value="">All Leave Types</option>
+            <option value="Annual Leave">Annual Leave</option>
+            <option value="Sick Leave">Sick Leave</option>
+            <option value="Maternity Leave">Maternity Leave</option>
+            <option value="Paternity Leave">Paternity Leave</option>
+            <option value="Unpaid Leave">Unpaid Leave</option>
+        </select>
+        
+        <select [(ngModel)]="sortBy" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+            <option value="appliedDate">Sort by Applied Date</option>
+            <option value="startDate">Sort by Start Date</option>
+            <option value="name">Sort by Name</option>
+        </select>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="isLoading" style="text-align: center; padding: 40px;">
+        <mat-icon style="animation: spin 1s linear infinite; font-size: 40px; width: 40px; height: 40px; color: #666;">autorenew</mat-icon>
+        <p style="margin-top: 10px; color: #666;">Loading requests...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="!isLoading && filteredRequests.length === 0" style="text-align: center; padding: 60px; background: white; border-radius: 8px; border: 1px dashed #ccc;">
+        <mat-icon style="font-size: 48px; width: 48px; height: 48px; color: #ccc;">assignment_turned_in</mat-icon>
+        <h3 style="color: #333; margin-top: 10px;">No pending approvals</h3>
+        <p style="color: #666;">You're all caught up! There are no leave requests waiting for your decision.</p>
+    </div>
+
     <!-- Requests List -->
-    <div class="requests-container">
-        <div class="request-card" *ngFor="let req of requests">
+    <div class="requests-container" *ngIf="!isLoading && filteredRequests.length > 0">
+        <div class="request-card" *ngFor="let req of filteredRequests">
 
             <!-- Card Header -->
             <div class="card-header">
@@ -21,7 +62,7 @@
                     <div class="avatar">{{ req.initials }}</div>
                     <div class="name-dept">
                         <h3>{{ req.name }}</h3>
-                        <p>{{ req.department }}</p>
+                        <p>{{ req.department }} <span *ngIf="req.employeeCode">· {{ req.employeeCode }}</span></p>
                     </div>
                 </div>
                 <div class="status-badge pending">
@@ -92,3 +133,9 @@
         </div>
     </div>
 </div>
+<style>
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+</style>

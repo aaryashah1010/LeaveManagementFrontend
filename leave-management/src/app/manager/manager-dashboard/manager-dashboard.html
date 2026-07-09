@@ -131,7 +131,8 @@
                                 <div class="req-avatar">{{ req.initials }}</div>
                                 <div class="req-details">
                                     <h4>{{ req.name }}</h4>
-                                    <p>{{ req.details }}</p>
+                                    <p>{{ req.leaveType }} · {{ req.startDate }} to {{ req.endDate }} ({{ req.days }} days)</p>
+                                    <p style="font-size: 0.8rem; color: #888;">Applied: {{ req.appliedDate }}</p>
                                 </div>
                                 <span class="status-pill pending">
                                     <span class="dot"></span> {{ req.status }}

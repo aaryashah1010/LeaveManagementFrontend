@@ -85,8 +85,7 @@ export class ManagerDashboard implements OnInit {
     this.leaveService.getPendingApprovals().subscribe({
       next: (data: any[]) => {
         try {
-          // Slice to 4 so we don't overflow the dashboard preview widget
-          this.pendingRequests = data.slice(0, 4).map((row: any) => {
+          this.pendingRequests = data.slice(0, 5).map((row: any) => {
             const calculatedInitials = row.name
               ? row.name.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase()
               : '??';
@@ -94,7 +93,11 @@ export class ManagerDashboard implements OnInit {
             return {
               initials: calculatedInitials,
               name: row.name,
-              details: `${row.leaveType} · ${row.days}d · ${row.startDate}`,
+              leaveType: row.leaveType,
+              startDate: row.startDate,
+              endDate: row.endDate,
+              days: row.days,
+              appliedDate: row.appliedDate,
               status: row.status
             };
           });
