@@ -728,6 +728,13 @@ $primary: #3B82F6;
     }
 }
 
+.req-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
 .insights-col {
     display: flex;
     flex-direction: column;
@@ -773,3 +780,35 @@ $primary: #3B82F6;
         color: #991B1B;
     }
 }
+
+/* -------------------------------------------------------
+   Cancel button inside Recent Requests — dashboard card
+   Matches application design language: pill-shaped,
+   red palette, hover fill, consistent icon+text layout.
+   ------------------------------------------------------- */
+.btn-danger {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid #FECACA;
+    background: #FEF2F2;
+    color: #DC2626;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+    white-space: nowrap;
+
+    &:hover {
+        background: #DC2626;
+        color: white;
+        border-color: #DC2626;
+    }
+
+    &:active {
+        background: #B91C1C;
+        border-color: #B91C1C;
+    }
+}

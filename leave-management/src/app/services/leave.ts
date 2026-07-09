@@ -44,6 +44,14 @@ export class LeaveService {
     return this.http.get<any[]>(`${this.apiUrl}/my-leaves`, { headers });
   }
 
+  cancelLeave(id: number): Observable<any> {
+    const token = localStorage.getItem('token');
+    const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
+
+    return this.http.delete(`${this.apiUrl}/${id}`, { headers });
+  }
+
+
   // Fetches live statistics for the Manager Dashboard top cards
   getManagerStats(): Observable<any> {
     const token = localStorage.getItem('token');

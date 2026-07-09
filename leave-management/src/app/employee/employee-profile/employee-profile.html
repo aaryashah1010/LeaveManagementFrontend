@@ -1,0 +1,174 @@
+<div class="profile-container">
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state">
+    <mat-icon class="spin-icon">refresh</mat-icon>
+    <p>Loading your profile...</p>
+  </div>
+
+  <div *ngIf="!isLoading && userProfile" class="profile-content">
+    
+    <!-- Profile Card / Header -->
+    <div class="card header-card">
+      <div class="avatar-section">
+        <div class="avatar-wrapper">
+          <div class="avatar-circle">
+            {{ initials }}
+          </div>
+          <button class="camera-btn" title="Upload Photo">
+            <mat-icon>photo_camera</mat-icon>
+          </button>
+        </div>
+        <div class="user-details">
+          <h2>{{ userProfile.name }}</h2>
+          <p class="designation">{{ userProfile.designation }}</p>
+          <div class="status-tags">
+            <span class="tag department-tag">{{ userProfile.department }}</span>
+            <span class="tag status-tag">Active</span>
+          </div>
+        </div>
+        <button class="edit-toggle-btn" (click)="toggleEdit()">
+          <mat-icon>{{ editing ? 'close' : 'edit' }}</mat-icon>
+          <span>{{ editing ? 'Cancel' : 'Edit Profile' }}</span>
+        </button>
+      </div>
+
+      <div *ngIf="saved" class="alert-box success">
+        <mat-icon>check_circle</mat-icon>
+        <span>Profile updated successfully.</span>
+      </div>
+    </div>
+
+    <!-- Info Sections Grid -->
+    <div class="info-grid">
+      
+      <!-- Personal Info -->
+      <div class="card info-card">
+        <h3>Personal Information</h3>
+        <div class="info-list">
+          
+          <div class="info-item">
+            <div class="icon-box info-blue">
+              <mat-icon>mail</mat-icon>
+            </div>
+            <div class="details">
+              <span class="label">Email Address</span>
+              <p class="val">{{ userProfile.email }}</p>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="icon-box info-blue">
+              <mat-icon>phone</mat-icon>
+            </div>
+            <div class="details">
+              <span class="label">Phone Number</span>
+              <div *ngIf="editing" class="edit-input-wrapper">
+                <input 
+                  type="text" 
+                  [(ngModel)]="phoneInput" 
+                  class="edit-input" 
+                  placeholder="+91 XXXXX XXXXX"
+                />
+              </div>
+              <p *ngIf="!editing" class="val">{{ userProfile.phone || '—' }}</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Work Info -->
+      <div class="card info-card">
+        <h3>Work Information</h3>
+        <div class="info-list">
+          
+          <div class="info-item">
+            <div class="icon-box info-gray">
+              <mat-icon>badge</mat-icon>
+            </div>
+            <div class="details">
+              <span class="label">Employee ID</span>
+              <p class="val">{{ userProfile.employeeCode || '—' }}</p>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="icon-box info-gray">
+              <mat-icon>work</mat-icon>
+            </div>
+            <div class="details">
+              <span class="label">Designation</span>
+              <p class="val">{{ userProfile.designation || '—' }}</p>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="icon-box info-gray">
+              <mat-icon>corporate_fare</mat-icon>
+            </div>
+            <div class="details">
+              <span class="label">Department</span>
+              <p class="val">{{ userProfile.department || '—' }}</p>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="icon-box info-gray">
+              <mat-icon>calendar_today</mat-icon>
+            </div>
+            <div class="details">
+              <span class="label">Joining Date</span>
+              <p class="val">{{ userProfile.joiningDate | date:'dd MMMM yyyy' }}</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Leave Summary Cards -->
+    <div class="card summary-card">
+      <h3>Leave Balance Summary</h3>
+      <div class="summary-grid">
+        
+        <div class="balance-box bg-casual">
+          <p class="balance-num color-casual">{{ userProfile.casualLeave }}</p>
+          <span class="balance-label">Casual Leave</span>
+          <span class="balance-sub">Remaining</span>
+        </div>
+
+        <div class="balance-box bg-sick">
+          <p class="balance-num color-sick">{{ userProfile.sickLeave }}</p>
+          <span class="balance-label">Sick Leave</span>
+          <span class="balance-sub">Remaining</span>
+        </div>
+
+        <div class="balance-box bg-earned">
+          <p class="balance-num color-earned">{{ userProfile.earnedLeave }}</p>
+          <span class="balance-label">Earned Leave</span>
+          <span class="balance-sub">Remaining</span>
+        </div>
+
+        <div class="balance-box bg-wfh">
+          <p class="balance-num color-wfh">{{ userProfile.wfhBalance }}</p>
+          <span class="balance-label">Work From Home</span>
+          <span class="balance-sub">Remaining</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Actions Section -->
+    <div *ngIf="editing" class="actions-section">
+      <button class="btn btn-secondary" (click)="toggleEdit()">Cancel</button>
+      <button class="btn btn-primary" (click)="saveChanges()">
+        <mat-icon>save</mat-icon>
+        <span>Save Changes</span>
+      </button>
+    </div>
+
+  </div>
+
+</div>
