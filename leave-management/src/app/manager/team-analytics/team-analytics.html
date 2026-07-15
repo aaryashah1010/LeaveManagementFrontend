@@ -1,0 +1,60 @@
+<div class="page-container">
+    <div class="header-section">
+        <div class="header-titles">
+            <h2>Team Analytics</h2>
+            <p>Visual reports of your team's leave patterns</p>
+        </div>
+    </div>
+
+    <div class="loading-state" *ngIf="isLoading" style="text-align: center; padding: 40px;">
+        <mat-icon style="animation: spin 1s linear infinite; font-size: 40px; width: 40px; height: 40px; color: #666;">autorenew</mat-icon>
+        <p style="margin-top: 10px; color: #666;">Loading analytics data...</p>
+    </div>
+
+    <div class="charts-grid" *ngIf="!isLoading">
+        <div class="chart-card">
+            <h3>Leave Status Distribution</h3>
+            <p class="desc">Overview of all time leave statuses</p>
+            <div class="canvas-wrapper doughnut-wrapper">
+                <canvas baseChart
+                    [data]="statusChartData"
+                    [options]="statusChartOptions"
+                    [type]="statusChartType">
+                </canvas>
+                <div class="no-data" *ngIf="statusChartData.datasets[0].data.length === 0">No data available</div>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h3>Leaves by Department</h3>
+            <p class="desc">Distribution of leaves across departments</p>
+            <div class="canvas-wrapper">
+                <canvas baseChart
+                    [data]="deptChartData"
+                    [options]="deptChartOptions"
+                    [type]="deptChartType">
+                </canvas>
+                <div class="no-data" *ngIf="deptChartData.datasets[0].data.length === 0">No data available</div>
+            </div>
+        </div>
+
+        <div class="chart-card full-width">
+            <h3>Monthly Approvals Trend</h3>
+            <p class="desc">Approved leaves over time (Current Year)</p>
+            <div class="canvas-wrapper">
+                <canvas baseChart
+                    [data]="monthlyChartData"
+                    [options]="monthlyChartOptions"
+                    [type]="monthlyChartType">
+                </canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+</style>

@@ -1,0 +1,90 @@
+/* Holidays SCSS */
+.content-wrapper { padding: 24px; max-width: 768px; margin: 0 auto; width: 100%; }
+
+/* Page Specific UI */
+.page-header {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;
+  .header-left {
+    h2 { margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--foreground); }
+    p { margin: 4px 0 0 0; font-size: 0.8rem; color: var(--muted-foreground); }
+  }
+  .add-btn {
+    display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 8px;
+    background: var(--primary); color: white; font-size: 0.8rem; font-weight: 600; border: none; cursor: pointer;
+    svg { width: 14px; height: 14px; }
+  }
+}
+
+.add-holiday-card {
+  background: white; border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px;
+  h3 { margin: 0 0 16px 0; font-size: 0.875rem; font-weight: 600; color: var(--foreground); }
+  
+  .form-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    @media(max-width: 640px) { grid-template-columns: 1fr; }
+  }
+  
+  .form-group {
+    label { display: block; font-size: 0.78rem; font-weight: 500; color: var(--foreground); margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 8px 12px; border-radius: 8px; background: var(--input-background);
+      border: 1px solid var(--border); font-size: 0.8rem; color: var(--foreground); outline: none; box-sizing: border-box;
+      font-family: inherit;
+    }
+  }
+  
+  .actions {
+    display: flex; gap: 8px; margin-top: 16px;
+    button { padding: 8px 16px; border-radius: 8px; font-size: 0.8rem; border: none; cursor: pointer; font-family: inherit; }
+    .submit-btn { background: var(--primary); color: white; font-weight: 600; }
+    .cancel-btn { background: var(--muted); color: var(--foreground); }
+  }
+}
+
+.holidays-list { display: flex; flex-direction: column; gap: 16px; }
+
+.month-group {
+  background: white; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+  .month-header {
+    background: var(--muted); padding: 12px 20px; border-bottom: 1px solid var(--border);
+    h4 { margin: 0; font-weight: 600; font-size: 0.8rem; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 0.05em; }
+  }
+  .month-items {
+    display: flex; flex-direction: column;
+    .holiday-item {
+      display: flex; align-items: center; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--border);
+      &:last-child { border-bottom: none; }
+      
+      .date-badge {
+        width: 40px; height: 40px; border-radius: 12px; background: var(--secondary);
+        display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        span { font-family: monospace; font-weight: 700; color: var(--primary); font-size: 0.875rem; }
+      }
+      
+      .holiday-info {
+        flex: 1;
+        .name { margin: 0; font-size: 0.875rem; font-weight: 500; color: var(--foreground); }
+        .weekday { margin: 2px 0 0 0; font-size: 0.72rem; color: var(--muted-foreground); }
+      }
+      
+      .type-badge { padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; }
+      
+      .delete-btn {
+        background: transparent; border: none; color: var(--muted-foreground); padding: 6px; border-radius: 8px; cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+        svg { width: 14px; height: 14px; }
+        &:hover { background: #fef2f2; color: var(--destructive); }
+      }
+    }
+  }
+}
+
+.loading-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 40px; color: var(--muted-foreground); font-size: 0.875rem;
+}
+.spinner {
+  width: 24px; height: 24px; border: 3px solid var(--border); border-top-color: var(--primary);
+  border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 12px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }

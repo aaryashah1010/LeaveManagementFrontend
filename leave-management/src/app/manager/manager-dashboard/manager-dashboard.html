@@ -25,14 +25,26 @@
                 (click)="currentView = 'pending-approvals'; $event.preventDefault()">
                 <mat-icon>check_box</mat-icon> <span class="nav-text">Pending Approvals</span>
             </a>
-            <a href="#" class="nav-item"><mat-icon>calendar_today</mat-icon> <span class="nav-text">Team
-                    Calendar</span></a>
-            <a href="#" class="nav-item"><mat-icon>bar_chart</mat-icon> <span class="nav-text">Team Analytics</span></a>
+            <a href="#" class="nav-item" [class.active]="currentView === 'team-members'"
+                (click)="currentView = 'team-members'; $event.preventDefault()">
+                <mat-icon>people_outline</mat-icon> <span class="nav-text">Team Members</span>
+            </a>
+            <a href="#" class="nav-item" [class.active]="currentView === 'manager-calendar'"
+                (click)="currentView = 'manager-calendar'; $event.preventDefault()">
+                <mat-icon>calendar_today</mat-icon> <span class="nav-text">Team Calendar</span>
+            </a>
+            <a href="#" class="nav-item" [class.active]="currentView === 'team-analytics'"
+                (click)="currentView = 'team-analytics'; $event.preventDefault()">
+                <mat-icon>bar_chart</mat-icon> <span class="nav-text">Team Analytics</span>
+            </a>
             <a href="#" class="nav-item">
                 <mat-icon>notifications_none</mat-icon> <span class="nav-text">Notifications</span>
                 <span class="badge">2</span>
             </a>
-            <a href="#" class="nav-item"><mat-icon>person_outline</mat-icon> <span class="nav-text">Profile</span></a>
+            <a href="#" class="nav-item" [class.active]="currentView === 'manager-profile'"
+                (click)="currentView = 'manager-profile'; $event.preventDefault()">
+                <mat-icon>person_outline</mat-icon> <span class="nav-text">Profile</span>
+            </a>
         </nav>
 
         <div class="sidebar-footer">
@@ -50,11 +62,15 @@
             <div class="page-title">
                 <h1 *ngIf="currentView === 'dashboard'">Dashboard</h1>
                 <h1 *ngIf="currentView === 'pending-approvals'">Pending Approvals</h1>
+                <h1 *ngIf="currentView === 'team-members'">Team Members</h1>
+                <h1 *ngIf="currentView === 'manager-calendar'">Team Calendar</h1>
+                <h1 *ngIf="currentView === 'team-analytics'">Team Analytics</h1>
+                <h1 *ngIf="currentView === 'manager-profile'">Profile</h1>
                 <p class="date-subtitle">{{ currentDate | date:'EEEE, dd MMMM yyyy' }}</p>
             </div>
             <div class="header-actions">
                 <button class="icon-btn"><mat-icon>notifications_none</mat-icon><span class="dot"></span></button>
-                <div class="profile-dropdown">
+                <div class="profile-dropdown" (click)="currentView = 'manager-profile'" style="cursor: pointer;">
                     <div class="avatar-small manager-avatar">{{ initials }}</div>
                     <span>{{ userName }}</span>
                     <mat-icon>expand_more</mat-icon>
@@ -143,34 +159,22 @@
 
                     <div class="right-col">
 
+                        <!-- We will replace the hardcoded chart card with a link to Team Analytics or keep it as placeholder if they want it. -->
                         <div class="card chart-card">
-                            <h3 class="card-title">Requests This Week</h3>
-                            <div class="bar-chart-container">
-                                <div class="bar-col">
-                                    <div class="bar" style="height: 40%;"></div>
-                                    <span>Mon</span>
-                                </div>
-                                <div class="bar-col">
-                                    <div class="bar" style="height: 20%;"></div>
-                                    <span>Tue</span>
-                                </div>
-                                <div class="bar-col">
-                                    <div class="bar" style="height: 90%;"></div>
-                                    <span>Wed</span>
-                                </div>
-                                <div class="bar-col">
-                                    <div class="bar" style="height: 70%;"></div>
-                                    <span>Thu</span>
-                                </div>
-                                <div class="bar-col">
-                                    <div class="bar" style="height: 50%;"></div>
-                                    <span>Fri</span>
-                                </div>
-                            </div>
+                            <h3 class="card-title">View Detailed Reports</h3>
+                            <p style="margin: 20px 0; font-size: 14px; color: #64748b;">
+                                Access full interactive charts and leave utilization data for your entire team.
+                            </p>
+                            <button class="btn-review" (click)="currentView = 'team-analytics'" style="width: 100%; display: flex; justify-content: center;">
+                                Open Analytics <mat-icon style="margin-left: 8px;">arrow_forward</mat-icon>
+                            </button>
                         </div>
 
                         <div class="card status-card">
-                            <h3 class="card-title">Team Status</h3>
+                            <div class="card-header-flex">
+                                <h3 class="card-title">Team Status</h3>
+                                <a href="#" class="view-all" (click)="currentView = 'team-members'; $event.preventDefault()">View all &rarr;</a>
+                            </div>
                             <div class="status-list">
                                 <div class="status-item" *ngFor="let member of teamStatus">
                                     <div class="member-info">
@@ -197,6 +201,10 @@
             </ng-container>
 
             <app-pending-approvals *ngIf="currentView === 'pending-approvals'"></app-pending-approvals>
+            <app-team-members *ngIf="currentView === 'team-members'"></app-team-members>
+            <app-manager-calendar *ngIf="currentView === 'manager-calendar'"></app-manager-calendar>
+            <app-team-analytics *ngIf="currentView === 'team-analytics'"></app-team-analytics>
+            <app-manager-profile *ngIf="currentView === 'manager-profile'"></app-manager-profile>
         </div>
     </main>
 </div>

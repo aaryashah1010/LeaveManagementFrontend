@@ -55,6 +55,8 @@ export class LoginComponent {
             localStorage.setItem('user', JSON.stringify(response.user));
             if (response.user.role === 'Manager') {
               this.router.navigate(['/manager-dashboard']);
+            } else if (response.user.role === 'HR' || response.user.role === 'Admin') {
+              this.router.navigate(['/hr/dashboard']);
             } else {
               this.router.navigate(['/dashboard']);
             }
