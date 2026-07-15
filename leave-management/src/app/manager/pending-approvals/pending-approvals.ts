@@ -22,28 +22,72 @@ interface LeaveRequest {
   waitingDays: string;
   showCommentBox?: boolean;
   managerComment?: string;
+  employeeCode?: string;
 }
+
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-pending-approvals',
   standalone: true,
-  imports: [CommonModule, MatIconModule, FormsModule],
+  imports: [CommonModule, MatIconModule, FormsModule, MatSnackBarModule],
   templateUrl: './pending-approvals.html',
   styleUrls: ['./pending-approvals.scss']
 })
 export class PendingApprovalsComponent implements OnInit {
   requests: LeaveRequest[] = [];
+  
+  isLoading = true;
+  searchTerm = '';
+  departmentFilter = '';
+  leaveTypeFilter = '';
+  sortBy = 'appliedDate'; // 'appliedDate', 'startDate', 'name'
 
   constructor(
     private leaveService: LeaveService,
-    private cdr: ChangeDetectorRef 
+    private cdr: ChangeDetectorRef,
+    private snackBar: MatSnackBar
   ) {}
 
   ngOnInit() {
     this.loadPendingApprovals();
   }
 
+  get filteredRequests(): LeaveRequest[] {
+    let filtered = this.requests;
+
+    if (this.searchTerm) {
+      const term = this.searchTerm.toLowerCase();
+      filtered = filtered.filter(req => 
+        req.name.toLowerCase().includes(term) || 
+        (req.employeeCode && req.employeeCode.toLowerCase().includes(term))
+      );
+    }
+
+    if (this.departmentFilter) {
+      filtered = filtered.filter(req => req.department === this.departmentFilter);
+    }
+
+    if (this.leaveTypeFilter) {
+      filtered = filtered.filter(req => req.leaveType === this.leaveTypeFilter);
+    }
+
+    filtered.sort((a, b) => {
+      if (this.sortBy === 'name') {
+        return a.name.localeCompare(b.name);
+      } else if (this.sortBy === 'startDate') {
+        return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+      } else {
+        // default appliedDate descending
+        return new Date(b.appliedDate).getTime() - new Date(a.appliedDate).getTime();
+      }
+    });
+
+    return filtered;
+  }
+
   loadPendingApprovals() {
+    this.isLoading = true;
     this.leaveService.getPendingApprovals().subscribe({
       next: (data: any[]) => {
         try {
@@ -65,19 +109,23 @@ export class PendingApprovalsComponent implements OnInit {
               reason: dbRow.reason || 'No reason provided',
               waitingDays: '1d', 
               showCommentBox: false,
+              employeeCode: dbRow.employeeCode,
               aiRecommendation: this.getAiRecommendationMock(dbRow.name)
             };
           });
 
-          // Tell Angular to safely update the UI
+          this.isLoading = false;
           this.cdr.detectChanges(); 
 
         } catch (error) {
           console.error('Mapping error:', error); 
+          this.isLoading = false;
         }
       },
       error: (err: any) => {
         console.error('API Call Failed:', err);
+        this.isLoading = false;
+        this.snackBar.open('Failed to load pending approvals', 'Close', { duration: 3000 });
       }
     });
   }
@@ -86,45 +134,36 @@ export class PendingApprovalsComponent implements OnInit {
     req.showCommentBox = !req.showCommentBox;
   }
   approveLeave(id: string) {
-
     this.leaveService.updateLeaveStatus(id, 'Approved').subscribe({
       next: (response) => {
-
         this.requests = this.requests.filter(req => req.id !== id);
-
         this.leaveService.notifyDashboardRefresh();
-
-
         this.cdr.detectChanges();
-
-        alert("Approved Successfully");
+        this.snackBar.open('Leave Approved Successfully', 'Close', { duration: 3000 });
       },
-
       error: (err) => {
         console.error("ERROR RESPONSE:", err);
-        alert("Approval Failed");
+        this.snackBar.open('Failed to Approve Leave', 'Close', { duration: 3000 });
       }
     });
   }
 
   rejectLeave(req: LeaveRequest, managerComment: string) {
     if (!managerComment || managerComment.trim() === '') {
-      alert("Please provide a reason for rejection.");
+      this.snackBar.open('Please provide a reason for rejection.', 'Close', { duration: 3000 });
       return;
     }
 
     this.leaveService.updateLeaveStatus(req.id, 'Rejected', managerComment).subscribe({
       next: () => {
-        // Instantly remove it from the UI array
         this.requests = this.requests.filter(r => r.id !== req.id);
-
         this.leaveService.notifyDashboardRefresh();
-
         this.cdr.detectChanges();
-        
+        this.snackBar.open('Leave Rejected Successfully', 'Close', { duration: 3000 });
       },
       error: (err: any) => {
         console.error('❌ Failed to reject leave:', err);
+        this.snackBar.open('Failed to Reject Leave', 'Close', { duration: 3000 });
       }
     });
   }

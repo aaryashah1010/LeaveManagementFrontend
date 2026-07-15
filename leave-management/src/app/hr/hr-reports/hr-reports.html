@@ -1,0 +1,100 @@
+<div class="content-wrapper">
+
+  <!-- Page Header -->
+  <header class="page-header">
+    <div class="header-left">
+      <h2>Reports & Analytics</h2>
+      <p>Year-to-date — January to December</p>
+    </div>
+    <button class="export-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+      Export PDF
+    </button>
+  </header>
+
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading reports...</p>
+  </div>
+
+  <div *ngIf="error" class="error-state">
+    <p>{{ error }}</p>
+  </div>
+
+  <ng-container *ngIf="!isLoading && !error">
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-content">
+          <span class="stat-label">Total Requests</span>
+          <span class="stat-value">{{ totalLeaves }}</span>
+          <span class="stat-sub">All employees, YTD</span>
+        </div>
+        <div class="stat-icon" style="background: rgba(40,81,216,0.1); color: #2851D8;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-content">
+          <span class="stat-label">Approved</span>
+          <span class="stat-value">{{ approvedLeaves }}</span>
+          <span class="stat-sub">{{ approvalRate }}% approval rate</span>
+        </div>
+        <div class="stat-icon" style="background: rgba(16,185,129,0.1); color: #10B981;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-content">
+          <span class="stat-label">Pending</span>
+          <span class="stat-value">{{ pendingLeaves }}</span>
+          <span class="stat-sub">Awaiting decision</span>
+        </div>
+        <div class="stat-icon" style="background: rgba(245,158,11,0.1); color: #F59E0B;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-content">
+          <span class="stat-label">Avg Leave Days</span>
+          <span class="stat-value">{{ avgLeaveDays }}</span>
+          <span class="stat-sub">Per employee / month</span>
+        </div>
+        <div class="stat-icon" style="background: rgba(139,92,246,0.1); color: #8B5CF6;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="charts-grid-2">
+      <div class="chart-container">
+        <h3>Monthly Leave Trend (2024)</h3>
+        <div class="chart-wrapper">
+          <canvas baseChart [data]="monthlyTrendData" [options]="monthlyTrendOptions" [type]="monthlyTrendType"></canvas>
+        </div>
+      </div>
+      <div class="chart-container">
+        <h3>Leave Distribution by Type</h3>
+        <div class="chart-wrapper">
+          <canvas baseChart [data]="leaveTypeData" [options]="leaveTypeOptions" [type]="leaveTypeType"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="charts-grid-2 mt-6">
+      <div class="chart-container">
+        <h3>Total Leaves by Department</h3>
+        <div class="chart-wrapper">
+          <canvas baseChart [data]="deptData" [options]="deptOptions" [type]="deptType"></canvas>
+        </div>
+      </div>
+      <div class="chart-container">
+        <h3>Avg. Approval Time (days)</h3>
+        <div class="chart-wrapper">
+          <canvas baseChart [data]="avgTimeData" [options]="avgTimeOptions" [type]="avgTimeType"></canvas>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+</div>

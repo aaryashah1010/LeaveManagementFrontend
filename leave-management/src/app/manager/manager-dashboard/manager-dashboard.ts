@@ -5,9 +5,14 @@ import { Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { PendingApprovalsComponent } from '../pending-approvals/pending-approvals';
+import { TeamMembersComponent } from '../team-members/team-members';
+import { ManagerProfileComponent } from '../manager-profile/manager-profile';
+import { ManagerCalendarComponent } from '../manager-calendar/manager-calendar';
+import { TeamAnalyticsComponent } from '../team-analytics/team-analytics';
 
 import { environment } from '../../../environments/environment';
 import { LeaveService } from '../../services/leave'; // Imported your LeaveService
+import { EmployeeService } from '../../services/employee'; // Imported EmployeeService
 
 @Component({
   selector: 'app-manager-dashboard',
@@ -16,7 +21,11 @@ import { LeaveService } from '../../services/leave'; // Imported your LeaveServi
     CommonModule,
     MatIconModule,
     MatSnackBarModule,
-    PendingApprovalsComponent
+    PendingApprovalsComponent,
+    TeamMembersComponent,
+    ManagerProfileComponent,
+    ManagerCalendarComponent,
+    TeamAnalyticsComponent
   ],
   templateUrl: './manager-dashboard.html',
   styleUrls: ['./manager-dashboard.scss']
@@ -37,10 +46,7 @@ export class ManagerDashboard implements OnInit {
   pendingRequests: any[] = [];
 
   // You can leave teamStatus hardcoded for now, or clear it if you prefer!
-  teamStatus = [
-    { name: 'Kavy Sanghani', status: 'Available', statusClass: 'green' },
-    { name: 'Priya Patel', status: 'Available', statusClass: 'green' }
-  ];
+  teamStatus: any[] = [];
 
   // Default values before the DB loads
   dashboardStats = {
@@ -55,7 +61,8 @@ export class ManagerDashboard implements OnInit {
     private router: Router,
     private snackBar: MatSnackBar,
     private leaveService: LeaveService,   // 2. Injected LeaveService
-    private cdr: ChangeDetectorRef        // 3. Injected ChangeDetectorRef
+    private employeeService: EmployeeService, // 3. Injected EmployeeService
+    private cdr: ChangeDetectorRef        // 4. Injected ChangeDetectorRef
   ) {}
 
   ngOnInit() {
@@ -75,6 +82,8 @@ export class ManagerDashboard implements OnInit {
     // 4. Fetch the real data for the dashboard widget
     this.fetchDashboardApprovals();
     this.fetchDashboardStats();
+    this.fetchTeamStatus();
+    
     this.leaveService.refreshDashboard$.subscribe(() => {
       this.fetchDashboardApprovals();
       this.fetchDashboardStats();
@@ -85,8 +94,7 @@ export class ManagerDashboard implements OnInit {
     this.leaveService.getPendingApprovals().subscribe({
       next: (data: any[]) => {
         try {
-          // Slice to 4 so we don't overflow the dashboard preview widget
-          this.pendingRequests = data.slice(0, 4).map((row: any) => {
+          this.pendingRequests = data.slice(0, 5).map((row: any) => {
             const calculatedInitials = row.name
               ? row.name.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase()
               : '??';
@@ -94,7 +102,11 @@ export class ManagerDashboard implements OnInit {
             return {
               initials: calculatedInitials,
               name: row.name,
-              details: `${row.leaveType} · ${row.days}d · ${row.startDate}`,
+              leaveType: row.leaveType,
+              startDate: row.startDate,
+              endDate: row.endDate,
+              days: row.days,
+              appliedDate: row.appliedDate,
               status: row.status
             };
           });
@@ -115,6 +127,21 @@ export class ManagerDashboard implements OnInit {
         this.cdr.detectChanges(); // Instantly update the UI
       },
       error: (err) => console.error('Failed to load dashboard stats', err)
+    });
+  }
+
+  fetchTeamStatus() {
+    this.employeeService.getTeamMembers().subscribe({
+      next: (data) => {
+        // Take up to 4 members for the mini widget
+        this.teamStatus = data.slice(0, 4).map(member => ({
+          name: member.name,
+          status: member.currentLeaveStatus,
+          statusClass: member.currentLeaveStatus === 'On Leave' ? 'red' : 'green'
+        }));
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.error('Failed to load team status for widget', err)
     });
   }
 

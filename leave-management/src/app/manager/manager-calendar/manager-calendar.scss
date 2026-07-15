@@ -1,0 +1,221 @@
+.calendar-container {
+    padding: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+
+    .header-section {
+        margin-bottom: 24px;
+        .header-titles {
+            h2 {
+                margin: 0 0 8px 0;
+                font-size: 24px;
+                color: #1e293b;
+                font-weight: 600;
+            }
+            p {
+                margin: 0;
+                color: #64748b;
+                font-size: 14px;
+            }
+        }
+    }
+
+    .calendar-content {
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 24px;
+        align-items: start;
+    }
+
+    .calendar-main {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        overflow: hidden;
+
+        .calendar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px;
+            border-bottom: 1px solid #e2e8f0;
+            background: #f8fafc;
+
+            h3 {
+                margin: 0;
+                font-size: 18px;
+                color: #0f172a;
+                font-weight: 600;
+            }
+
+            .nav-btn {
+                background: white;
+                border: 1px solid #cbd5e1;
+                border-radius: 6px;
+                width: 36px;
+                height: 36px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                color: #475569;
+                transition: all 0.2s;
+
+                &:hover {
+                    background: #f1f5f9;
+                    color: #0f172a;
+                }
+            }
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            border-left: 1px solid #e2e8f0;
+            border-top: 1px solid #e2e8f0;
+
+            .day-name {
+                padding: 12px;
+                text-align: center;
+                font-size: 12px;
+                font-weight: 600;
+                color: #64748b;
+                background: #f8fafc;
+                border-right: 1px solid #e2e8f0;
+                border-bottom: 1px solid #e2e8f0;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+
+            .day-cell {
+                min-height: 100px;
+                padding: 8px;
+                border-right: 1px solid #e2e8f0;
+                border-bottom: 1px solid #e2e8f0;
+                background: white;
+                position: relative;
+                color: #334155;
+                font-size: 14px;
+                display: flex;
+                flex-direction: column;
+
+                .date-num {
+                    display: inline-block;
+                    width: 24px;
+                    height: 24px;
+                    line-height: 24px;
+                    text-align: center;
+                    border-radius: 50%;
+                    margin-bottom: 8px;
+                }
+
+                .holiday-marker {
+                    position: absolute;
+                    top: 8px;
+                    right: 8px;
+                    width: 6px;
+                    height: 6px;
+                    border-radius: 50%;
+                    background: #3b82f6;
+                }
+
+                .leave-indicators {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 4px;
+                    
+                    .leave-dot {
+                        width: 8px;
+                        height: 8px;
+                        border-radius: 50%;
+                        background: #7E22CE; 
+                    }
+                }
+            }
+        }
+    }
+
+    .calendar-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+
+        .sidebar-section {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            padding: 20px;
+
+            h4 {
+                margin: 0 0 16px 0;
+                font-size: 15px;
+                color: #0f172a;
+                font-weight: 600;
+            }
+
+            .empty-msg {
+                font-size: 13px;
+                color: #94a3b8;
+                font-style: italic;
+            }
+
+            .event-list {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+
+                .event-item {
+                    display: flex;
+                    gap: 12px;
+                    padding-bottom: 12px;
+                    border-bottom: 1px solid #f1f5f9;
+
+                    &:last-child {
+                        border-bottom: none;
+                        padding-bottom: 0;
+                    }
+
+                    .event-date {
+                        background: #f1f5f9;
+                        border-radius: 8px;
+                        min-width: 48px;
+                        height: 48px;
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        justify-content: center;
+                        color: #3b82f6;
+
+                        .day { font-size: 16px; font-weight: 700; line-height: 1; }
+                        .month { font-size: 11px; font-weight: 600; text-transform: uppercase; }
+                    }
+
+                    &.leave-event .event-date {
+                        background: #F3E8FF;
+                        color: #7E22CE;
+                    }
+
+                    .event-details {
+                        display: flex;
+                        flex-direction: column;
+                        justify-content: center;
+                        
+                        .name {
+                            font-size: 14px;
+                            font-weight: 600;
+                            color: #1e293b;
+                            margin-bottom: 2px;
+                        }
+                        
+                        .desc {
+                            font-size: 12px;
+                            color: #64748b;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

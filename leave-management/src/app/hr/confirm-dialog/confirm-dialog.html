@@ -1,0 +1,8 @@
+<h2 mat-dialog-title style="font-weight: 600; font-size: 1.1rem;">{{ data.title }}</h2>
+<mat-dialog-content>
+  <p style="color: var(--muted-foreground); font-size: 0.9rem;">{{ data.message }}</p>
+</mat-dialog-content>
+<mat-dialog-actions align="end" style="padding-bottom: 1rem; padding-right: 1.5rem;">
+  <button mat-button (click)="onCancel()" style="color: var(--muted-foreground);">Cancel</button>
+  <button mat-button (click)="onConfirm()" style="background: #ef4444; color: white; border-radius: 6px; padding: 0 1rem; font-weight: 500;">Delete</button>
+</mat-dialog-actions>

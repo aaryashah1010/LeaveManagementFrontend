@@ -51,6 +51,20 @@ export class LeaveService {
     return this.http.delete(`${this.apiUrl}/${id}`, { headers });
   }
 
+  getTeamLeaves(): Observable<any[]> {
+    const token = localStorage.getItem('token');
+    const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
+
+    return this.http.get<any[]>(`${this.apiUrl}/team`, { headers });
+  }
+
+  getReports(): Observable<any> {
+    const token = localStorage.getItem('token');
+    const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
+
+    return this.http.get<any>(`${this.apiUrl}/reports`, { headers });
+  }
+
 
   // Fetches live statistics for the Manager Dashboard top cards
   getManagerStats(): Observable<any> {

@@ -1,0 +1,93 @@
+<div class="page-container">
+    <div class="header-section">
+        <div class="header-titles">
+            <h2>Team Members</h2>
+            <p>{{filteredMembers.length}} direct reports</p>
+        </div>
+    </div>
+
+    <!-- Filters & Search Section -->
+    <div class="filters-section" style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
+        <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="applyFilters()" placeholder="Search by Name or ID..." style="padding: 8px; border-radius: 4px; border: 1px solid #ccc; flex: 1; min-width: 200px;">
+        
+        <select [(ngModel)]="departmentFilter" (ngModelChange)="applyFilters()" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+            <option value="">All Departments</option>
+            <option value="Engineering">Engineering</option>
+            <option value="Marketing">Marketing</option>
+            <option value="HR">HR</option>
+            <option value="Finance">Finance</option>
+            <option value="Sales">Sales</option>
+        </select>
+        
+        <select [(ngModel)]="sortBy" (ngModelChange)="applyFilters()" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+            <option value="name">Sort by Name</option>
+            <option value="code">Sort by ID</option>
+        </select>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="isLoading" style="text-align: center; padding: 40px;">
+        <mat-icon style="animation: spin 1s linear infinite; font-size: 40px; width: 40px; height: 40px; color: #666;">autorenew</mat-icon>
+        <p style="margin-top: 10px; color: #666;">Loading team members...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="!isLoading && filteredMembers.length === 0" style="text-align: center; padding: 60px; background: white; border-radius: 8px; border: 1px dashed #ccc;">
+        <mat-icon style="font-size: 48px; width: 48px; height: 48px; color: #ccc;">people_outline</mat-icon>
+        <h3 style="color: #333; margin-top: 10px;">No team members found</h3>
+        <p style="color: #666;">Try adjusting your search or filters.</p>
+    </div>
+
+    <!-- Members List -->
+    <div class="members-container" *ngIf="!isLoading && filteredMembers.length > 0">
+        <div class="member-card" *ngFor="let member of filteredMembers">
+            <div class="card-header">
+                <div class="member-info">
+                    <div class="avatar">{{ member.initials }}</div>
+                    <div class="name-dept">
+                        <h3>{{ member.name }}</h3>
+                        <p>{{ member.designation }} <span *ngIf="member.department">· {{ member.department }}</span></p>
+                    </div>
+                </div>
+                <div class="status-badge" [ngClass]="member.currentLeaveStatus === 'On Leave' ? 'on-leave' : 'available'">
+                    <span class="dot"></span> {{ member.currentLeaveStatus }}
+                </div>
+            </div>
+
+            <div class="details-grid">
+                <div class="detail-item">
+                    <label>EMPLOYEE ID</label>
+                    <p>{{ member.employeeCode }}</p>
+                </div>
+                <div class="detail-item">
+                    <label>EMAIL</label>
+                    <p>{{ member.email }}</p>
+                </div>
+                <div class="detail-item">
+                    <label>PHONE</label>
+                    <p>{{ member.phone || 'N/A' }}</p>
+                </div>
+                <div class="detail-item">
+                    <label>JOINED</label>
+                    <p>{{ member.joiningDate | date:'mediumDate' }}</p>
+                </div>
+            </div>
+
+            <div class="balances-box">
+                <label>LEAVE BALANCES</label>
+                <div class="balances-grid">
+                    <span>Casual: <strong>{{ member.casualLeave || 0 }}</strong></span>
+                    <span>Sick: <strong>{{ member.sickLeave || 0 }}</strong></span>
+                    <span>Earned: <strong>{{ member.earnedLeave || 0 }}</strong></span>
+                    <span>WFH: <strong>{{ member.wfhBalance || 0 }}</strong></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+</style>

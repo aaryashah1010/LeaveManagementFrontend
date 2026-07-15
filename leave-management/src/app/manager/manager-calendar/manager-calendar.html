@@ -1,0 +1,90 @@
+<div class="calendar-container">
+    <div class="header-section">
+        <div class="header-titles">
+            <h2>Team Calendar</h2>
+            <p>View approved leaves for your team</p>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="isLoading" style="text-align: center; padding: 40px;">
+        <mat-icon style="animation: spin 1s linear infinite; font-size: 40px; width: 40px; height: 40px; color: #666;">autorenew</mat-icon>
+        <p style="margin-top: 10px; color: #666;">Loading calendar...</p>
+    </div>
+
+    <div class="calendar-content" *ngIf="!isLoading">
+        <div class="calendar-main">
+            <!-- Calendar Header -->
+            <div class="calendar-header">
+                <button class="nav-btn" (click)="prevMonth()"><mat-icon>chevron_left</mat-icon></button>
+                <h3>{{ months[currentMonth] }} {{ currentYear }}</h3>
+                <button class="nav-btn" (click)="nextMonth()"><mat-icon>chevron_right</mat-icon></button>
+            </div>
+
+            <!-- Calendar Grid -->
+            <div class="calendar-grid">
+                <!-- Days Row -->
+                <div class="day-name" *ngFor="let d of daysOfWeek">{{ d }}</div>
+                
+                <!-- Cells -->
+                <div class="day-cell" *ngFor="let cell of cells" [ngStyle]="getCellStyle(cell)">
+                    <span class="date-num" *ngIf="cell">{{ cell }}</span>
+                    
+                    <!-- Holiday marker -->
+                    <div class="holiday-marker" *ngIf="getHoliday(cell)" title="{{ getHoliday(cell)?.name }}"></div>
+                    
+                    <!-- Leave indicators -->
+                    <div class="leave-indicators" *ngIf="cell">
+                        <div class="leave-dot" *ngFor="let leave of getLeavesOnDay(cell)" [title]="leave.name + ' (' + leave.leaveType + ')'"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="calendar-sidebar">
+            <!-- Upcoming Leaves List -->
+            <div class="sidebar-section">
+                <h4>Team Leaves in {{ months[currentMonth] }}</h4>
+                <div class="event-list">
+                    <div class="empty-msg" *ngIf="monthLeaves.length === 0">No team leaves this month.</div>
+                    
+                    <div class="event-item leave-event" *ngFor="let leave of monthLeaves">
+                        <div class="event-date">
+                            <span class="day">{{ leave.startDate | date:'dd' }}</span>
+                            <span class="month">{{ leave.startDate | date:'MMM' }}</span>
+                        </div>
+                        <div class="event-details">
+                            <span class="name">{{ leave.name }}</span>
+                            <span class="desc">{{ leave.leaveType }} ({{ leave.days }} days)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h4>Holidays in {{ months[currentMonth] }}</h4>
+                <div class="event-list">
+                    <div class="empty-msg" *ngIf="monthHolidays.length === 0">No holidays this month.</div>
+                    
+                    <div class="event-item" *ngFor="let h of monthHolidays">
+                        <div class="event-date">
+                            <span class="day">{{ h.date.split('-')[2] }}</span>
+                            <span class="month">{{ months[currentMonth].substring(0,3) }}</span>
+                        </div>
+                        <div class="event-details">
+                            <span class="name">{{ h.name }}</span>
+                            <span class="desc">{{ h.type }} Holiday</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+</style>

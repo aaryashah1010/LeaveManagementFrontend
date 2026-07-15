@@ -1,0 +1,58 @@
+<div class="page-container">
+    <div class="loading-state" *ngIf="isLoading" style="text-align: center; padding: 40px;">
+        <mat-icon style="animation: spin 1s linear infinite; font-size: 40px; width: 40px; height: 40px; color: #666;">autorenew</mat-icon>
+        <p style="margin-top: 10px; color: #666;">Loading profile...</p>
+    </div>
+
+    <div class="profile-card" *ngIf="!isLoading && profile">
+        <div class="profile-header">
+            <div class="avatar-large">{{ initials }}</div>
+            <div class="header-info">
+                <h2>{{ profile.name }}</h2>
+                <p class="role"><mat-icon>business_center</mat-icon> {{ profile.designation }}</p>
+            </div>
+            <button class="edit-btn" *ngIf="!isEditing" (click)="toggleEdit()">
+                <mat-icon>edit</mat-icon> Edit Profile
+            </button>
+        </div>
+
+        <div class="profile-body">
+            <div class="info-group">
+                <label>Employee ID</label>
+                <p>{{ profile.employeeCode }}</p>
+            </div>
+            
+            <div class="info-group">
+                <label>Department</label>
+                <p>{{ profile.department }}</p>
+            </div>
+
+            <div class="info-group">
+                <label>Email Address</label>
+                <p>{{ profile.email }}</p>
+            </div>
+
+            <div class="info-group">
+                <label>Phone Number</label>
+                <div *ngIf="!isEditing" class="phone-display">
+                    <p>{{ profile.phone || 'Not provided' }}</p>
+                </div>
+                <div *ngIf="isEditing" class="phone-edit">
+                    <input type="tel" [(ngModel)]="editPhone" placeholder="Enter phone number">
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-actions" *ngIf="isEditing">
+            <button class="cancel-btn" (click)="toggleEdit()">Cancel</button>
+            <button class="save-btn" (click)="saveProfile()">Save Changes</button>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+</style>
