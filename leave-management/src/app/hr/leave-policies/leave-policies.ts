@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -27,14 +27,15 @@ export class LeavePoliciesComponent implements OnInit {
   editingId: string | null = null;
   editForm: Partial<Policy> = {};
   saved: boolean = false;
-  
+
   isLoading: boolean = true;
   hasError: boolean = false;
 
   constructor(
     private router: Router,
-    private employeeService: EmployeeService
-  ) {}
+    private employeeService: EmployeeService,
+    private cdr: ChangeDetectorRef // Fix for the infinite loading spinner
+  ) { }
 
   ngOnInit() {
     this.fetchPolicies();
@@ -45,13 +46,15 @@ export class LeavePoliciesComponent implements OnInit {
     this.hasError = false;
     this.employeeService.getLeavePolicies().subscribe({
       next: (data) => {
-        this.policies = data;
+        this.policies = data || [];
         this.isLoading = false;
+        this.cdr.detectChanges(); // Force UI update
       },
       error: (err) => {
         console.error('Error fetching policies', err);
         this.hasError = true;
         this.isLoading = false;
+        this.cdr.detectChanges(); // Force UI update
       }
     });
   }
@@ -63,7 +66,7 @@ export class LeavePoliciesComponent implements OnInit {
 
   saveEdit() {
     if (!this.editingId) return;
-    
+
     const id = this.editingId;
     this.employeeService.updateLeavePolicy(id, this.editForm).subscribe({
       next: (res) => {
@@ -71,11 +74,14 @@ export class LeavePoliciesComponent implements OnInit {
         this.policies = this.policies.map(p => p.id === id ? { ...p, ...this.editForm } as Policy : p);
         this.editingId = null;
         this.saved = true;
-        setTimeout(() => this.saved = false, 2000);
+        this.cdr.detectChanges();
+        setTimeout(() => {
+          this.saved = false;
+          this.cdr.detectChanges();
+        }, 2000);
       },
       error: (err) => {
         console.error('Error updating policy', err);
-        // Could show a snackbar here, but instructions say keep it simple, or replicate reference
         alert('Failed to update policy');
       }
     });
@@ -84,5 +90,4 @@ export class LeavePoliciesComponent implements OnInit {
   cancelEdit() {
     this.editingId = null;
   }
-
 }

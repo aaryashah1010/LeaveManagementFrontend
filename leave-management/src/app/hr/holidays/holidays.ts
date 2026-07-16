@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -13,37 +13,33 @@ import { EmployeeService } from '../../services/employee';
   styleUrls: ['./holidays.scss']
 })
 export class HolidaysComponent implements OnInit {
-
   holidays: any[] = [];
   groupedHolidays: { month: string, items: any[] }[] = [];
-  
   showAdd = false;
   form = { date: '', name: '', type: 'National' };
-
   isLoading = true;
 
   constructor(
     private employeeService: EmployeeService,
-    private snackBar: MatSnackBar
-  ) {}
+    private snackBar: MatSnackBar,
+    private cdr: ChangeDetectorRef
+  ) { }
 
-  ngOnInit() {
-    this.fetchHolidays();
-  }
-
-
+  ngOnInit() { this.fetchHolidays(); }
 
   fetchHolidays() {
     this.isLoading = true;
     this.employeeService.getHolidays().subscribe({
       next: (res) => {
-        this.holidays = res;
+        this.holidays = res || [];
         this.groupHolidays();
         this.isLoading = false;
+        this.cdr.detectChanges();
       },
-      error: (err) => {
+      error: () => {
         this.snackBar.open('Failed to load holidays', 'Close', { duration: 3000 });
         this.isLoading = false;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -60,19 +56,11 @@ export class HolidaysComponent implements OnInit {
         weekday: d.toLocaleDateString('en-IN', { weekday: 'long' })
       });
     });
-    
-    this.groupedHolidays = Object.keys(grouped).map(k => ({
-      month: k,
-      items: grouped[k]
-    }));
+    this.groupedHolidays = Object.keys(grouped).map(k => ({ month: k, items: grouped[k] }));
   }
 
   addHoliday() {
-    if (!this.form.date || !this.form.name) {
-      this.snackBar.open('Please fill all required fields', 'Close', { duration: 3000 });
-      return;
-    }
-
+    if (!this.form.date || !this.form.name) return;
     this.employeeService.addHoliday(this.form).subscribe({
       next: (res) => {
         this.holidays.push(res);
@@ -81,32 +69,36 @@ export class HolidaysComponent implements OnInit {
         this.form = { date: '', name: '', type: 'National' };
         this.showAdd = false;
         this.snackBar.open('Holiday added successfully', 'Close', { duration: 3000 });
+        this.cdr.detectChanges();
       },
       error: (err) => {
-        this.snackBar.open(err.error?.message || 'Failed to add holiday', 'Close', { duration: 3000 });
+        const msg = err.error?.message || 'Failed to add holiday';
+        this.snackBar.open(msg, 'Close', { duration: 3000 });
+        this.cdr.detectChanges();
       }
     });
   }
 
   deleteHoliday(date: string) {
-    if (confirm('Are you sure you want to delete this holiday?')) {
-      this.employeeService.deleteHoliday(date).subscribe({
-        next: () => {
-          this.holidays = this.holidays.filter(h => h.date !== date);
-          this.groupHolidays();
-          this.snackBar.open('Holiday deleted successfully', 'Close', { duration: 3000 });
-        },
-        error: (err) => {
-          this.snackBar.open('Failed to delete holiday', 'Close', { duration: 3000 });
-        }
-      });
-    }
+    this.employeeService.deleteHoliday(date).subscribe({
+      next: () => {
+        this.holidays = this.holidays.filter(h => h.date !== date);
+        this.groupHolidays();
+        this.snackBar.open('Holiday deleted successfully', 'Close', { duration: 3000 });
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        const msg = err.error?.message || 'Failed to delete holiday';
+        this.snackBar.open(msg, 'Close', { duration: 3000 });
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   getTypeColor(type: string) {
     switch (type) {
-      case 'National': return { bg: '#EEF2FF', color: '#3730A3' };
-      case 'Regional': return { bg: '#FEF9C3', color: '#92400E' };
+      case 'National': return { bg: '#E0E7FF', color: '#4338CA' };
+      case 'Regional': return { bg: '#FEF3C7', color: '#92400E' };
       case 'Company': return { bg: '#DCFCE7', color: '#166534' };
       default: return { bg: '#F3F4F6', color: '#374151' };
     }

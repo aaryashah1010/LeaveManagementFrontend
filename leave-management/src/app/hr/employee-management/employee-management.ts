@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -19,10 +19,10 @@ import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog';
 export class EmployeeManagementComponent implements OnInit {
   employees: any[] = [];
   filteredEmployees: any[] = [];
-  
+
   isLoading: boolean = true;
   error: string | null = null;
-  
+
   searchQuery: string = '';
   deptFilter: string = 'All';
   sortColumn: string = 'name'; // 'name' | 'joiningDate'
@@ -34,8 +34,9 @@ export class EmployeeManagementComponent implements OnInit {
     private router: Router,
     private employeeService: EmployeeService,
     private dialog: MatDialog,
-    private snackBar: MatSnackBar
-  ) {}
+    private snackBar: MatSnackBar,
+    private cdr: ChangeDetectorRef
+  ) { }
 
   ngOnInit(): void {
     this.loadEmployees();
@@ -46,14 +47,16 @@ export class EmployeeManagementComponent implements OnInit {
     this.error = null;
     this.employeeService.getEmployees().subscribe({
       next: (data: any[]) => {
-        this.employees = data;
+        this.employees = data || []; // Safety fallback
         this.applyFiltersAndSort();
         this.isLoading = false;
+        this.cdr.detectChanges(); // Force UI update
       },
       error: (err: any) => {
         console.error('Error fetching employees:', err);
         this.error = 'Failed to load employees. Please try again.';
         this.isLoading = false;
+        this.cdr.detectChanges(); // Force UI update on error too
       }
     });
   }
@@ -69,8 +72,8 @@ export class EmployeeManagementComponent implements OnInit {
     // Filter by Search (Name or ID)
     if (this.searchQuery.trim()) {
       const q = this.searchQuery.toLowerCase().trim();
-      result = result.filter(e => 
-        (e.name && e.name.toLowerCase().includes(q)) || 
+      result = result.filter(e =>
+        (e.name && e.name.toLowerCase().includes(q)) ||
         (e.employee_code && e.employee_code.toLowerCase().includes(q))
       );
     }
@@ -85,7 +88,7 @@ export class EmployeeManagementComponent implements OnInit {
         valA = new Date(a.joining_date).getTime() || 0;
         valB = new Date(b.joining_date).getTime() || 0;
       }
-      
+
       if (valA < valB) return this.sortDirection === 'asc' ? -1 : 1;
       if (valA > valB) return this.sortDirection === 'asc' ? 1 : -1;
       return 0;
@@ -159,9 +162,9 @@ export class EmployeeManagementComponent implements OnInit {
   deleteEmployee(employee: any): void {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       width: '400px',
-      data: { 
-        title: 'Delete Employee', 
-        message: `Are you sure you want to delete ${employee.name} (${employee.employee_code})? This action cannot be undone.` 
+      data: {
+        title: 'Delete Employee',
+        message: `Are you sure you want to delete ${employee.name} (${employee.employee_code})? This action cannot be undone.`
       }
     });
 
