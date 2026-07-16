@@ -1,78 +1,58 @@
-<div class="settings-container max-w-3xl mx-auto space-y-5">
-  <div class="flex items-center justify-between header-row">
-    <h2 class="title">Settings</h2>
-    <span *ngIf="saved" class="flex items-center gap-2 saved-badge">
-      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-      Saved
-    </span>
-  </div>
+<div class="settings-container">
+  <h2 class="page-title">Settings</h2>
 
-  <!-- Org settings -->
-  <div class="card">
-    <div class="card-header">
-      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="primary-icon"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
-      <h3>Organization</h3>
-    </div>
-    <div class="card-body divide-y">
-      <div *ngFor="let s of orgSettings" class="flex items-center justify-between row">
-        <span class="label">{{s.label}}</span>
-        <span class="value">{{s.value}}</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Notification settings -->
-  <div class="card">
-    <div class="card-header">
-      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="primary-icon"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+  <!-- Notifications Section -->
+  <div class="section-group">
+    <div class="section-header">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 8A6 6 0 1 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+      </svg>
       <h3>Notifications</h3>
     </div>
-    <div class="card-body divide-y">
-      <div *ngFor="let s of notifications; let i = index" class="flex items-center gap-4 row-notif">
-        <div class="flex-1">
-          <p class="notif-title">{{s.label}}</p>
-          <p class="notif-desc">{{s.desc}}</p>
+    <div class="settings-card">
+      <div *ngFor="let s of notifications; let i = index" class="setting-row">
+        <div class="text-content">
+          <p class="title">{{s.label}}</p>
+          <p class="desc">{{s.desc}}</p>
         </div>
-        <button
-          (click)="toggleNotification(i)"
-          class="switch"
-          [class.active]="s.value">
-          <span class="thumb" [class.active]="s.value"></span>
+        <button (click)="toggleNotification(i)" class="switch" [class.active]="s.value">
+          <span class="thumb"></span>
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Approval settings -->
-  <div class="card">
-    <div class="card-header">
-      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="primary-icon"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+  <!-- Approval Workflow Section -->
+  <div class="section-group">
+    <div class="section-header">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      </svg>
       <h3>Approval Workflow</h3>
     </div>
-    <div class="p-5 space-y-4">
+    <div class="settings-card p-20">
       <div class="form-group">
         <label>Approval Levels</label>
-        <div class="flex gap-2">
-          <label class="radio-label">
-            <input type="radio" name="approvalLevel" checked />
-            Single (Manager only)
-          </label>
-          <label class="radio-label">
-            <input type="radio" name="approvalLevel" />
-            Two-level (Manager + HR)
-          </label>
+        <div class="radio-row">
+          <label class="radio-btn"><input type="radio" name="lvl" checked> Single (Manager only)</label>
+          <label class="radio-btn"><input type="radio" name="lvl"> Two-level (Manager + HR)</label>
         </div>
       </div>
       <div class="form-group">
         <label>Auto-approve after (days of no response)</label>
-        <input type="number" [value]="3" class="num-input" />
+        <input type="number" value="3" class="text-input">
       </div>
     </div>
   </div>
 
-  <div class="flex justify-end action-row">
+  <div class="actions-row">
     <button (click)="save()" class="btn-save">
-      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+        <polyline points="17 21 17 13 7 13 7 21" />
+        <polyline points="7 3 7 8 15 8" />
+      </svg>
       Save Settings
     </button>
   </div>

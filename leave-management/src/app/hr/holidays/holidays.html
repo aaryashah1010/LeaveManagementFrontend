@@ -1,28 +1,31 @@
-<div class="content-wrapper">
-
+<div class="holiday-container">
   <header class="page-header">
-    <div class="header-left">
+    <div class="header-text">
       <h2>Holiday Calendar</h2>
-      <p>{{ holidays.length }} holidays configured for 2024</p>
+      <p>{{ holidays.length }} total holidays</p>
     </div>
-    <button class="add-btn" (click)="showAdd = !showAdd">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-      Add Holiday
+    <button class="btn-primary" (click)="showAdd = !showAdd">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      <span>Add Holiday</span>
     </button>
   </header>
 
-  <div *ngIf="showAdd" class="add-holiday-card">
+  <div *ngIf="showAdd" class="card add-card">
     <h3>Add New Holiday</h3>
     <div class="form-grid">
-      <div class="form-group">
+      <div class="input-group">
         <label>Date</label>
         <input type="date" [(ngModel)]="form.date">
       </div>
-      <div class="form-group">
+      <div class="input-group">
         <label>Holiday Name</label>
-        <input type="text" [(ngModel)]="form.name" placeholder="e.g. Diwali">
+        <input type="text" [(ngModel)]="form.name" placeholder="e.g. Independence Day">
       </div>
-      <div class="form-group">
+      <div class="input-group">
         <label>Type</label>
         <select [(ngModel)]="form.type">
           <option value="National">National</option>
@@ -31,40 +34,41 @@
         </select>
       </div>
     </div>
-    <div class="actions">
-      <button class="submit-btn" (click)="addHoliday()">Add Holiday</button>
-      <button class="cancel-btn" (click)="showAdd = false">Cancel</button>
+    <div class="form-actions">
+      <button class="btn-save" (click)="addHoliday()">Add Holiday</button>
+      <button class="btn-cancel" (click)="showAdd = false">Cancel</button>
     </div>
   </div>
 
-  <div *ngIf="isLoading" class="loading-state">
+  <div *ngIf="isLoading" class="state-container">
     <div class="spinner"></div>
-    <p>Loading holidays...</p>
+    <p>Loading holiday calendar...</p>
   </div>
 
-  <div *ngIf="!isLoading" class="holidays-list">
-    <div *ngFor="let group of groupedHolidays" class="month-group">
-      <div class="month-header">
-        <h4>{{ group.month }}</h4>
-      </div>
-      <div class="month-items">
-        <div *ngFor="let h of group.items" class="holiday-item">
-          <div class="date-badge">
-            <span>{{ h.day }}</span>
+  <div *ngIf="!isLoading" class="calendar-list">
+    <div *ngFor="let group of groupedHolidays" class="month-section">
+      <h4 class="month-title">{{ group.month }}</h4>
+      <div class="card holiday-items">
+        <div *ngFor="let h of group.items" class="holiday-row">
+          <div class="date-box">
+            <span class="day">{{ h.day }}</span>
           </div>
-          <div class="holiday-info">
+          <div class="info">
             <p class="name">{{ h.name }}</p>
             <p class="weekday">{{ h.weekday }}</p>
           </div>
-          <span class="type-badge" [style.background]="getTypeColor(h.type).bg" [style.color]="getTypeColor(h.type).color">
+          <span class="badge" [style.background]="getTypeColor(h.type).bg" [style.color]="getTypeColor(h.type).color">
             {{ h.type }}
           </span>
-          <button class="delete-btn" (click)="deleteHoliday(h.date)">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+          <button class="btn-icon" (click)="deleteHoliday(h.date)">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2">
+              <path d="M3 6h18" />
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            </svg>
           </button>
         </div>
       </div>
     </div>
   </div>
-
 </div>

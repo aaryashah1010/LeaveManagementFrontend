@@ -1,6 +1,3 @@
-/* Base CSS Variables for HR Dashboard to match UI Reference */
-/* Dashboard Specific Styles */
-
 /* Loading & Error States */
 .state-container {
   display: flex;
@@ -9,43 +6,46 @@
   justify-content: center;
   padding: 60px 20px;
   text-align: center;
-  
+  height: 100%;
+  min-height: 400px;
+
   .spinner {
     width: 32px;
     height: 32px;
-    color: var(--primary);
+    color: var(--primary, #0b7d57);
     margin-bottom: 16px;
   }
-  
+
   p {
-    color: var(--muted-foreground);
+    color: var(--muted-foreground, #6B7280);
     font-size: 14px;
     margin: 0;
   }
-  
+
   &.error {
     svg {
       width: 48px;
       height: 48px;
-      color: var(--destructive);
+      color: var(--destructive, #EF4444);
       margin-bottom: 16px;
     }
-    
+
     p {
-      color: var(--foreground);
+      color: var(--foreground, #111827);
       font-weight: 500;
       margin-bottom: 16px;
     }
-    
+
     .retry-btn {
       padding: 8px 16px;
-      background: var(--primary);
+      background: var(--primary, #10B981);
       color: white;
       border: none;
       border-radius: 6px;
       font-size: 13px;
       font-weight: 500;
       cursor: pointer;
+
       &:hover {
         opacity: 0.9;
       }
@@ -60,30 +60,40 @@
   gap: 24px;
   max-width: 1400px;
   margin: 0 auto;
-  gap: 24px;
 }
 
-/* --- DASHBOARD WIDGETS --- */
+/* --- HERO BANNER --- */
 .hero-banner {
-  background: linear-gradient(135deg, #065F46 0%, #10B981 100%);
-  border-radius: 16px;
-  padding: 24px;
+  background: #059669;
+  /* Updated to a slightly darker, richer green */
+  border-radius: 12px;
+  padding: 30px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   color: white;
 
   .banner-text {
-    h2 { margin: 0; font-weight: 700; font-size: 20px; }
-    p { margin: 4px 0 0 0; font-size: 14px; opacity: 0.8; }
+    h2 {
+      margin: 0 0 6px 0;
+      font-weight: 700;
+      font-size: 24px;
+    }
+
+    p {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 400;
+      opacity: 0.9;
+    }
   }
 
   .btn-review {
-    background: rgba(255, 255, 255, 0.15);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
     color: white;
     padding: 10px 20px;
-    border-radius: 12px;
+    border-radius: 8px;
     font-size: 14px;
     font-weight: 600;
     display: flex;
@@ -91,128 +101,205 @@
     gap: 8px;
     cursor: pointer;
     transition: background 0.2s;
-    svg { width: 16px; height: 16px; }
-    &:hover { background: rgba(255, 255, 255, 0.25); }
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
   }
 }
 
+/* --- STATS GRID --- */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 16px;
 }
+
 @media (min-width: 1024px) {
-  .stats-grid { grid-template-columns: repeat(4, 1fr); }
+  .stats-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .stat-card {
-  background: var(--card);
-  border: 1px solid var(--border);
+  background: #FFFFFF;
   border-radius: 12px;
-  padding: 24px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 
   .card-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    margin-bottom: 8px;
-    .stat-label { font-size: 14px; font-weight: 500; color: var(--foreground); margin: 0; }
-    svg { width: 16px; height: 16px; }
+    margin-bottom: 12px;
+
+    .icon-wrapper {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      svg {
+        width: 18px;
+        height: 18px;
+      }
+    }
   }
 
-  h3 { font-size: 24px; font-weight: 700; color: var(--foreground); margin: 0 0 4px 0; }
-  .stat-sub { font-size: 12px; color: var(--muted-foreground); margin: 0; }
+  .trend-pill {
+    background: #ECFDF5;
+    color: #10B981;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 12px;
+  }
+
+  .stat-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #6B7280;
+    margin: 0 0 4px 0;
+  }
+
+  h3 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 4px 0;
+    line-height: 1;
+  }
+
+  .stat-sub {
+    font-size: 13px;
+    color: #9CA3AF;
+    margin: 0;
+  }
 }
 
+/* --- QUICK ACTIONS --- */
 .quick-actions-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+@media (min-width: 1024px) {
+  .quick-actions-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .quick-action-btn {
-  background: var(--card);
-  border: 1px solid var(--border);
+  background: #FFFFFF;
+  border: none;
   border-radius: 12px;
-  padding: 20px;
+  padding: 24px 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   cursor: pointer;
-  transition: all 0.2s;
-  
+  transition: all 0.2s ease-in-out;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+
   .icon-box {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    svg { width: 18px; height: 18px; }
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
   }
-  
-  span { font-size: 12.5px; font-weight: 500; color: var(--foreground); }
-  
-  &:hover { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); border-color: transparent; }
+
+  span {
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+  }
+
+  &:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+  }
 }
 
+/* --- ICON COLOR UTILS --- */
+.green-light {
+  background: #ECFDF5;
+  color: #10B981;
+}
+
+.blue-light {
+  background: #EFF6FF;
+  color: #3B82F6;
+}
+
+.orange-light {
+  background: #FFFBEB;
+  color: #F59E0B;
+}
+
+.purple-light {
+  background: #F5F3FF;
+  color: #8B5CF6;
+}
+
+/* --- CHARTS GRID --- */
 .charts-grid {
   display: grid;
-  gap: 24px;
+  gap: 16px;
 }
+
 @media (min-width: 1024px) {
-  .charts-grid { grid-template-columns: repeat(2, 1fr); }
+  .charts-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 .chart-card {
-  background: var(--card);
-  border: 1px solid var(--border);
+  background: #FFFFFF;
   border-radius: 12px;
-  padding: 20px;
-  
-  .card-title { font-size: 14px; font-weight: 600; color: var(--foreground); margin: 0 0 16px 0; }
-  
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 24px 0;
+  }
+
   .chart-container {
     width: 100%;
-    height: 200px;
+    height: 300px;
     position: relative;
+
     .no-data {
       position: absolute;
-      top: 0; left: 0; width: 100%; height: 100%;
-      display: flex; align-items: center; justify-content: center;
-      color: var(--muted-foreground);
-      font-size: 13px;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9CA3AF;
+      font-size: 14px;
     }
-  }
-}
-
-.state-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  min-height: 400px;
-  color: var(--muted-foreground);
-  
-  svg { width: 32px; height: 32px; margin-bottom: 16px; }
-  p { font-size: 14px; }
-  
-  &.error { color: var(--destructive); }
-  
-  .retry-btn {
-    margin-top: 16px;
-    padding: 8px 16px;
-    background: #3B82F6;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: 500;
   }
 }

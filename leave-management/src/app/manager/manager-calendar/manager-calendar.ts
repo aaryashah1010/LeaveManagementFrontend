@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectorRef, ChangeDetectionStrategy } from '@
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { LeaveService } from '../../services/leave';
+import { EmployeeService } from '../../services/employee';
 
 interface Holiday {
   date: string; // YYYY-MM-DD
@@ -28,19 +29,8 @@ export class ManagerCalendarComponent implements OnInit {
   ];
   daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-  // Static list of holidays matching employee-calendar
-  holidays: Holiday[] = [
-    { date: '2026-01-26', name: 'Republic Day', type: 'National' },
-    { date: '2026-03-25', name: 'Holi', type: 'National' },
-    { date: '2026-04-14', name: 'Dr. Ambedkar Jayanti', type: 'National' },
-    { date: '2026-05-01', name: 'Labour Day', type: 'National' },
-    { date: '2026-07-19', name: 'Company Foundation Day', type: 'Company' },
-    { date: '2026-08-15', name: 'Independence Day', type: 'National' },
-    { date: '2026-10-02', name: 'Gandhi Jayanti', type: 'National' },
-    { date: '2026-10-24', name: 'Dussehra', type: 'National' },
-    { date: '2026-11-01', name: 'Diwali', type: 'National' },
-    { date: '2026-12-25', name: 'Christmas', type: 'National' }
-  ];
+  // Dynamic list of holidays
+  holidays: Holiday[] = [];
 
   teamLeaves: any[] = [];
   cells: (number | null)[] = [];
@@ -50,15 +40,33 @@ export class ManagerCalendarComponent implements OnInit {
 
   constructor(
     private leaveService: LeaveService,
+    private employeeService: EmployeeService,
     private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
-    this.loadTeamLeaves();
+    this.loadData();
+  }
+
+  loadData(): void {
+    this.isLoading = true;
+    this.cdr.markForCheck();
+    
+    // Fetch Holidays first, then load leaves
+    this.employeeService.getHolidays().subscribe({
+      next: (holidays: Holiday[]) => {
+        this.holidays = holidays || [];
+        this.loadTeamLeaves();
+      },
+      error: (err) => {
+        console.error('Failed to load holidays', err);
+        this.holidays = [];
+        this.loadTeamLeaves();
+      }
+    });
   }
 
   loadTeamLeaves(): void {
-    this.isLoading = true;
     this.leaveService.getTeamLeaves().subscribe({
       next: (data: any[]) => {
         // Only keep approved leaves for the calendar view
@@ -67,9 +75,8 @@ export class ManagerCalendarComponent implements OnInit {
         this.isLoading = false;
         this.cdr.markForCheck();
       },
-      error: (err: any) => {
-        console.error('Error fetching team leaves for calendar:', err);
-        this.generateCalendar();
+      error: (err) => {
+        console.error('Failed to load leaves', err);
         this.isLoading = false;
         this.cdr.markForCheck();
       }
