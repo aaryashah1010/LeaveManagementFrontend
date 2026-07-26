@@ -2,7 +2,8 @@ import { FormsModule } from '@angular/forms';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core'; 
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
-import { LeaveService } from '../../services/leave'; 
+import { LeaveService } from '../../services/leave';
+import { environment } from '../../../environments/environment';
 
 interface LeaveRequest {
   id: string;
@@ -23,6 +24,7 @@ interface LeaveRequest {
   showCommentBox?: boolean;
   managerComment?: string;
   employeeCode?: string;
+  document_url?: string;
 }
 
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
@@ -42,6 +44,9 @@ export class PendingApprovalsComponent implements OnInit {
   departmentFilter = '';
   leaveTypeFilter = '';
   sortBy = 'appliedDate'; // 'appliedDate', 'startDate', 'name'
+  backendBaseUrl = environment.apiUrl.replace('/api', '');
+
+  filteredRequests: LeaveRequest[] = []; // Property instead of a getter
 
   constructor(
     private leaveService: LeaveService,
@@ -53,8 +58,8 @@ export class PendingApprovalsComponent implements OnInit {
     this.loadPendingApprovals();
   }
 
-  get filteredRequests(): LeaveRequest[] {
-    let filtered = this.requests;
+  applyFilters() {
+    let filtered = [...this.requests];
 
     if (this.searchTerm) {
       const term = this.searchTerm.toLowerCase();
@@ -83,8 +88,9 @@ export class PendingApprovalsComponent implements OnInit {
       }
     });
 
-    return filtered;
+    this.filteredRequests = filtered;
   }
+
 
   loadPendingApprovals() {
     this.isLoading = true;
@@ -110,12 +116,14 @@ export class PendingApprovalsComponent implements OnInit {
               waitingDays: '1d', 
               showCommentBox: false,
               employeeCode: dbRow.employeeCode,
+              document_url: dbRow.document_url,
               aiRecommendation: this.getAiRecommendationMock(dbRow.name)
             };
           });
 
           this.isLoading = false;
-          this.cdr.detectChanges(); 
+          this.applyFilters();
+          this.cdr.markForCheck(); 
 
         } catch (error) {
           console.error('Mapping error:', error); 
@@ -133,37 +141,23 @@ export class PendingApprovalsComponent implements OnInit {
   toggleComment(req: LeaveRequest) {
     req.showCommentBox = !req.showCommentBox;
   }
-  approveLeave(id: string) {
-    this.leaveService.updateLeaveStatus(id, 'Approved').subscribe({
-      next: (response) => {
-        this.requests = this.requests.filter(req => req.id !== id);
-        this.leaveService.notifyDashboardRefresh();
-        this.cdr.detectChanges();
-        this.snackBar.open('Leave Approved Successfully', 'Close', { duration: 3000 });
-      },
-      error: (err) => {
-        console.error("ERROR RESPONSE:", err);
-        this.snackBar.open('Failed to Approve Leave', 'Close', { duration: 3000 });
-      }
-    });
-  }
-
-  rejectLeave(req: LeaveRequest, managerComment: string) {
-    if (!managerComment || managerComment.trim() === '') {
+  onStatusChange(req: LeaveRequest, status: 'Approved' | 'Rejected', managerComment?: string) {
+    if (status === 'Rejected' && (!managerComment || managerComment.trim() === '')) {
       this.snackBar.open('Please provide a reason for rejection.', 'Close', { duration: 3000 });
       return;
     }
 
-    this.leaveService.updateLeaveStatus(req.id, 'Rejected', managerComment).subscribe({
+    this.leaveService.updateLeaveStatus(req.id, status, managerComment).subscribe({
       next: () => {
         this.requests = this.requests.filter(r => r.id !== req.id);
+        this.applyFilters();
         this.leaveService.notifyDashboardRefresh();
-        this.cdr.detectChanges();
-        this.snackBar.open('Leave Rejected Successfully', 'Close', { duration: 3000 });
+        this.cdr.markForCheck();
+        this.snackBar.open(`Leave ${status} Successfully`, 'Close', { duration: 3000 });
       },
       error: (err: any) => {
-        console.error('❌ Failed to reject leave:', err);
-        this.snackBar.open('Failed to Reject Leave', 'Close', { duration: 3000 });
+        console.error(`Failed to ${status} leave:`, err);
+        this.snackBar.open(`Failed to ${status} Leave`, 'Close', { duration: 3000 });
       }
     });
   }

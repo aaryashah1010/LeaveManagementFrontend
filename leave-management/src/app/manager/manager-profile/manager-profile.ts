@@ -70,7 +70,7 @@ export class ManagerProfileComponent implements OnInit {
       return;
     }
 
-    this.employeeService.updateProfile(this.editPhone).subscribe({
+    this.employeeService.updateProfile({ phone: this.editPhone }).subscribe({
       next: (res: any) => {
         this.snackBar.open('Profile updated successfully', 'Close', { duration: 3000 });
         this.profile.phone = this.editPhone;

@@ -21,8 +21,8 @@ export const roleGuard: CanActivateFn = (route, state) => {
 
   try {
     const user = JSON.parse(storedUser);
-    const userRole: string = user.role;
-    const allowedRoles: string[] = route.data?.['roles'] || [];
+    const userRole: string = (user.role || '').toLowerCase();
+    const allowedRoles: string[] = (route.data?.['roles'] || []).map((r: string) => r.toLowerCase());
 
     // If no roles are specified in route data, allow access (auth-only route)
     if (allowedRoles.length === 0) {
@@ -35,15 +35,10 @@ export const roleGuard: CanActivateFn = (route, state) => {
     }
 
     // Redirect unauthorized users to their correct dashboard
-    if (userRole === 'Manager') {
-      return router.createUrlTree(['/manager-dashboard']);
-    } else if (userRole === 'HR' || userRole === 'Admin') {
-      return router.createUrlTree(['/hr/dashboard']);
-    } else {
-      // Default: Employee
-      return router.createUrlTree(['/dashboard']);
-    }
+    // Circuit Breaker: Return false instead of redirecting to prevent infinite loops
+    console.error(`RoleGuard Access Denied: User role '${userRole}' is not authorized for this route.`);
+    return false;
   } catch {
-    return router.createUrlTree(['/login']);
+    return false;
   }
 };

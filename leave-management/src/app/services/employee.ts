@@ -30,17 +30,7 @@ export class EmployeeService {
     return this.http.get<any>(`${this.apiUrl}/hr-dashboard`, { headers });
   }
 
-  getLeavePolicies(): Observable<any[]> {
-    const token = localStorage.getItem('token');
-    const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-    return this.http.get<any[]>(`${environment.apiUrl}/leave-policies`, { headers });
-  }
 
-  updateLeavePolicy(id: string, data: any): Observable<any> {
-    const token = localStorage.getItem('token');
-    const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-    return this.http.put<any>(`${environment.apiUrl}/leave-policies/${id}`, data, { headers });
-  }
 
   getProfile(): Observable<any> {
     const token = localStorage.getItem('token');
@@ -48,16 +38,17 @@ export class EmployeeService {
     return this.http.get<any>(`${this.apiUrl}/me`, { headers });
   }
 
-  updateProfile(phone: string): Observable<any> {
+  updateProfile(payload: { phone: string }): Observable<any> {
     const token = localStorage.getItem('token');
     const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-    return this.http.put<any>(`${this.apiUrl}/me`, { phone }, { headers });
+    return this.http.put<any>(`${this.apiUrl}/me`, payload, { headers });
   }
 
   addEmployee(employeeData: any): Observable<any> {
     const token = localStorage.getItem('token');
     const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-    return this.http.post<any>(this.apiUrl, employeeData, { headers });
+    return this.http.post<any>(this.apiUrl, employeeData, { headers })
+      .pipe(map((res: any) => res.data));
   }
 
   updateEmployee(id: number, employeeData: any): Observable<any> {

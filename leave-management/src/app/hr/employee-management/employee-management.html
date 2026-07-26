@@ -29,8 +29,16 @@
     </div>
 
     <div class="select-wrapper">
+      <select [(ngModel)]="statusFilter" (ngModelChange)="onStatusFilterChange()" class="filter-select">
+        <option value="Active">Active Only</option>
+        <option value="Inactive">Inactive Only</option>
+        <option value="All">All Statuses</option>
+      </select>
+    </div>
+
+    <div class="select-wrapper">
       <select [(ngModel)]="deptFilter" (ngModelChange)="onDeptFilterChange()" class="filter-select">
-        <option value="All">All</option>
+        <option value="All">All Departments</option>
         <option *ngFor="let dept of departments" [value]="dept">{{ dept }}</option>
       </select>
     </div>

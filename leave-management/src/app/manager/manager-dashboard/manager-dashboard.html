@@ -37,6 +37,10 @@
                 (click)="currentView = 'team-analytics'; $event.preventDefault()">
                 <mat-icon>bar_chart</mat-icon> <span class="nav-text">Team Analytics</span>
             </a>
+            <a href="#" class="nav-item" [class.active]="currentView === 'leave-policies'"
+                (click)="currentView = 'leave-policies'; $event.preventDefault()">
+                <mat-icon>policy</mat-icon> <span class="nav-text">Leave Policies</span>
+            </a>
             <a href="#" class="nav-item">
                 <mat-icon>notifications_none</mat-icon> <span class="nav-text">Notifications</span>
                 <span class="badge">2</span>
@@ -65,6 +69,7 @@
                 <h1 *ngIf="currentView === 'team-members'">Team Members</h1>
                 <h1 *ngIf="currentView === 'manager-calendar'">Team Calendar</h1>
                 <h1 *ngIf="currentView === 'team-analytics'">Team Analytics</h1>
+                <h1 *ngIf="currentView === 'leave-policies'">Leave Policies</h1>
                 <h1 *ngIf="currentView === 'manager-profile'">Profile</h1>
                 <p class="date-subtitle">{{ currentDate | date:'EEEE, dd MMMM yyyy' }}</p>
             </div>
@@ -159,7 +164,6 @@
 
                     <div class="right-col">
 
-                        <!-- We will replace the hardcoded chart card with a link to Team Analytics or keep it as placeholder if they want it. -->
                         <div class="card chart-card">
                             <h3 class="card-title">View Detailed Reports</h3>
                             <p style="margin: 20px 0; font-size: 14px; color: #64748b;">
@@ -204,6 +208,7 @@
             <app-team-members *ngIf="currentView === 'team-members'"></app-team-members>
             <app-manager-calendar *ngIf="currentView === 'manager-calendar'"></app-manager-calendar>
             <app-team-analytics *ngIf="currentView === 'team-analytics'"></app-team-analytics>
+            <app-leave-policies *ngIf="currentView === 'leave-policies'"></app-leave-policies>
             <app-manager-profile *ngIf="currentView === 'manager-profile'"></app-manager-profile>
         </div>
     </main>

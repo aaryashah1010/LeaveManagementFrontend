@@ -9,6 +9,7 @@ import { TeamMembersComponent } from '../team-members/team-members';
 import { ManagerProfileComponent } from '../manager-profile/manager-profile';
 import { ManagerCalendarComponent } from '../manager-calendar/manager-calendar';
 import { TeamAnalyticsComponent } from '../team-analytics/team-analytics';
+import { LeavePoliciesComponent } from '../../hr/leave-policies/leave-policies';
 
 import { environment } from '../../../environments/environment';
 import { LeaveService } from '../../services/leave'; // Imported your LeaveService
@@ -25,7 +26,8 @@ import { EmployeeService } from '../../services/employee'; // Imported EmployeeS
     TeamMembersComponent,
     ManagerProfileComponent,
     ManagerCalendarComponent,
-    TeamAnalyticsComponent
+    TeamAnalyticsComponent,
+    LeavePoliciesComponent
   ],
   templateUrl: './manager-dashboard.html',
   styleUrls: ['./manager-dashboard.scss']
@@ -112,7 +114,7 @@ export class ManagerDashboard implements OnInit {
           });
 
           // 5. Force the UI to update with the new array
-          this.cdr.detectChanges();
+          this.cdr.markForCheck();
         } catch (error) {
           console.error('Error mapping dashboard requests:', error);
         }
@@ -124,7 +126,7 @@ export class ManagerDashboard implements OnInit {
     this.leaveService.getManagerStats().subscribe({
       next: (stats) => {
         this.dashboardStats = stats;
-        this.cdr.detectChanges(); // Instantly update the UI
+        this.cdr.markForCheck(); // Safely mark for check instead of synchronous detectChanges
       },
       error: (err) => console.error('Failed to load dashboard stats', err)
     });
@@ -139,7 +141,7 @@ export class ManagerDashboard implements OnInit {
           status: member.currentLeaveStatus,
           statusClass: member.currentLeaveStatus === 'On Leave' ? 'red' : 'green'
         }));
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       },
       error: (err) => console.error('Failed to load team status for widget', err)
     });

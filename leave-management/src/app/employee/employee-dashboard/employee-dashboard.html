@@ -34,6 +34,9 @@
                 <mat-icon>notifications_none</mat-icon> <span class="nav-text">Notifications</span>
                 <span *ngIf="unreadNotificationsCount > 0" class="badge">{{ unreadNotificationsCount }}</span>
             </a>
+            <a href="#" class="nav-item" [class.active]="currentView === 'leave-policies'" (click)="currentView = 'leave-policies'; $event.preventDefault()">
+                <mat-icon>policy</mat-icon> <span class="nav-text">Company Policies</span>
+            </a>
             <a href="#" class="nav-item" [class.active]="currentView === 'profile'" (click)="openProfile(); $event.preventDefault()">
                 <mat-icon>person_outline</mat-icon> <span class="nav-text">Profile</span>
             </a>
@@ -64,6 +67,7 @@
                         <span *ngSwitchCase="'leave-history'">Leave History</span>
                         <span *ngSwitchCase="'calendar'">Calendar</span>
                         <span *ngSwitchCase="'notifications'">Notifications</span>
+                        <span *ngSwitchCase="'leave-policies'">Company Policies</span>
                         <span *ngSwitchCase="'profile'">Profile</span>
                         <span *ngSwitchDefault>Dashboard</span>
                     </ng-container>
@@ -143,24 +147,23 @@
                     <div class="card">
                         <h3 class="card-title">Leave Balances</h3>
                         <div class="progress-list">
-                            <div class="progress-item" *ngFor="let leave of leaveBalances">
+                            <div class="progress-item" *ngFor="let balance of myBalances">
                                 <div class="progress-labels">
-                                    <span>{{ leave.name }}</span>
-                                    <span>{{ leave.used }}/{{ leave.total }}</span>
+                                    <span>{{ balance.policy_name }}</span>
+                                    <span>{{ balance.used_leaves }}/{{ balance.total_allowance }}</span>
                                 </div>
                                 <div class="progress-track">
-                                    <div class="progress-fill" [style.width.%]="(leave.used / leave.total) * 100"
-                                        [style.background-color]="leave.color"></div>
+                                    <div class="progress-fill" [style.width.%]="(balance.total_allowance > 0 ? (balance.used_leaves / balance.total_allowance) * 100 : 0)"
+                                        [style.background-color]="getPolicyColor(balance.policy_name)"></div>
                                 </div>
                             </div>
                         </div>
                         <div class="chart-placeholder doughnut">
                             <div class="css-doughnut"></div>
-                            <div class="legend">
-                                <span style="color: #3B82F6">● Casual</span>
-                                <span style="color: #10B981">● Sick</span>
-                                <span style="color: #F59E0B">● Earned</span>
-                                <span style="color: #8B5CF6">● WFH</span>
+                            <div class="legend" style="display: flex; flex-wrap: wrap; gap: 8px;">
+                                <span *ngFor="let balance of myBalances" [style.color]="getPolicyColor(balance.policy_name)">
+                                    ● {{ balance.policy_name }}
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -254,6 +257,10 @@
             <app-employee-notifications
                 *ngIf="currentView === 'notifications'">
             </app-employee-notifications>
+
+            <app-leave-policies
+                *ngIf="currentView === 'leave-policies'">
+            </app-leave-policies>
 
             <app-employee-profile
                 *ngIf="currentView === 'profile'">

@@ -259,7 +259,7 @@
         display: flex;
         gap: 12px;
 
-        button {
+        button, a {
             display: flex;
             align-items: center;
             gap: 6px;
@@ -270,6 +270,7 @@
             cursor: pointer;
             background: transparent;
             transition: all 0.2s;
+            text-decoration: none;
 
             mat-icon {
                 font-size: 16px;
@@ -294,6 +295,16 @@
 
                 &:hover {
                     background-color: #fee2e2;
+                }
+            }
+
+            &.btn-view-doc {
+                color: #1d4ed8;
+                border: 1px solid #bfdbfe;
+                background-color: #eff6ff;
+
+                &:hover {
+                    background-color: #dbeafe;
                 }
             }
 
