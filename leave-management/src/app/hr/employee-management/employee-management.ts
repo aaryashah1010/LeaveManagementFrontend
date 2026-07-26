@@ -25,6 +25,7 @@ export class EmployeeManagementComponent implements OnInit {
 
   searchQuery: string = '';
   deptFilter: string = 'All';
+  statusFilter: 'Active' | 'Inactive' | 'All' = 'Active';
   sortColumn: string = 'name'; // 'name' | 'joiningDate'
   sortDirection: 'asc' | 'desc' = 'asc';
 
@@ -43,26 +44,36 @@ export class EmployeeManagementComponent implements OnInit {
   }
 
   loadEmployees(): void {
-    this.isLoading = true;
-    this.error = null;
-    this.employeeService.getEmployees().subscribe({
-      next: (data: any[]) => {
-        this.employees = data || []; // Safety fallback
-        this.applyFiltersAndSort();
-        this.isLoading = false;
-        this.cdr.detectChanges(); // Force UI update
-      },
-      error: (err: any) => {
-        console.error('Error fetching employees:', err);
-        this.error = 'Failed to load employees. Please try again.';
-        this.isLoading = false;
-        this.cdr.detectChanges(); // Force UI update on error too
-      }
-    });
+    // 1. Wrap the loading state change in a setTimeout to avoid NG0100
+    setTimeout(() => {
+      this.isLoading = true;
+      this.error = null;
+      this.cdr.detectChanges();
+
+      this.employeeService.getEmployees().subscribe({
+        next: (data: any[]) => {
+          this.employees = data || [];
+          this.applyFiltersAndSort();
+          this.isLoading = false;
+          this.cdr.detectChanges();
+        },
+        error: (err: any) => {
+          console.error('Error fetching employees:', err);
+          this.error = 'Failed to load employees. Please try again.';
+          this.isLoading = false;
+          this.cdr.detectChanges();
+        }
+      });
+    }, 0);
   }
 
   applyFiltersAndSort(): void {
     let result = [...this.employees];
+
+    // Filter by Status
+    if (this.statusFilter !== 'All') {
+      result = result.filter(e => e.status === this.statusFilter);
+    }
 
     // Filter by Dept
     if (this.deptFilter !== 'All') {
@@ -105,6 +116,10 @@ export class EmployeeManagementComponent implements OnInit {
     this.applyFiltersAndSort();
   }
 
+  onStatusFilterChange(): void {
+    this.applyFiltersAndSort();
+  }
+
   toggleSort(column: string): void {
     if (this.sortColumn === column) {
       this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
@@ -125,7 +140,20 @@ export class EmployeeManagementComponent implements OnInit {
       if (result) {
         this.employeeService.addEmployee(result).subscribe({
           next: (res: any) => {
-            this.snackBar.open('Employee added successfully', 'Close', { duration: 3000 });
+            if (res.tempPassword) {
+              // 2. Use the existing ConfirmDialog to show the password beautifully
+              this.dialog.open(ConfirmDialogComponent, {
+                width: '500px',
+                data: {
+                  title: 'Employee Added Successfully!',
+                  message: 'Please copy this temporary password and send it to the employee. They will be forced to change it on their first login.',
+                  mode: 'info',
+                  passwordToCopy: res.tempPassword
+                }
+              });
+            } else {
+              this.snackBar.open('Employee added successfully', 'Close', { duration: 3000 });
+            }
             this.loadEmployees();
           },
           error: (err: any) => {
@@ -147,12 +175,16 @@ export class EmployeeManagementComponent implements OnInit {
       if (result) {
         this.employeeService.updateEmployee(employee.id, result).subscribe({
           next: (res: any) => {
-            this.snackBar.open('Employee updated successfully', 'Close', { duration: 3000 });
-            this.loadEmployees();
+            setTimeout(() => {
+              this.snackBar.open('Employee updated successfully', 'Close', { duration: 3000 });
+              this.loadEmployees();
+            }, 0);
           },
           error: (err: any) => {
-            console.error('Error updating employee:', err);
-            this.snackBar.open(err.error?.message || 'Failed to update employee', 'Close', { duration: 3000 });
+            setTimeout(() => {
+              console.error('Error updating employee:', err);
+              this.snackBar.open(err.error?.message || 'Failed to update employee', 'Close', { duration: 3000 });
+            }, 0);
           }
         });
       }
@@ -164,7 +196,8 @@ export class EmployeeManagementComponent implements OnInit {
       width: '400px',
       data: {
         title: 'Delete Employee',
-        message: `Are you sure you want to delete ${employee.name} (${employee.employee_code})? This action cannot be undone.`
+        message: `Are you sure you want to delete ${employee.name} (${employee.employee_code})? This action cannot be undone.`,
+        mode: 'danger'
       }
     });
 
@@ -172,12 +205,16 @@ export class EmployeeManagementComponent implements OnInit {
       if (confirmed) {
         this.employeeService.deleteEmployee(employee.id).subscribe({
           next: () => {
-            this.snackBar.open('Employee deleted successfully', 'Close', { duration: 3000 });
-            this.loadEmployees();
+            setTimeout(() => {
+              this.snackBar.open('Employee deleted successfully', 'Close', { duration: 3000 });
+              this.loadEmployees();
+            }, 0);
           },
           error: (err: any) => {
-            console.error('Error deleting employee:', err);
-            this.snackBar.open('Failed to delete employee', 'Close', { duration: 3000 });
+            setTimeout(() => {
+              console.error('Error deleting employee:', err);
+              this.snackBar.open('Failed to delete employee', 'Close', { duration: 3000 });
+            }, 0);
           }
         });
       }

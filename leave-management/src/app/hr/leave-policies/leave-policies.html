@@ -35,6 +35,9 @@
       </svg>
       Changes saved
     </div>
+    <button class="btn-primary" (click)="startAdd()" *ngIf="!isAdding && isAdminOrHR">
+      <mat-icon>add</mat-icon> Add Policy
+    </button>
   </div>
 
   <!-- Info Banner -->
@@ -53,39 +56,14 @@
 
   <!-- Policies List -->
   <div class="policy-list">
-    <div class="policy-card" *ngFor="let p of policies">
 
-      <!-- ================= VIEW MODE ================= -->
-      <div class="view-mode" *ngIf="editingId !== p.id">
-        <div class="view-content">
-          <div class="card-header-row">
-            <h3 class="policy-title">{{ p.type }}</h3>
-            <span class="badge paid" *ngIf="p.paid">Paid</span>
-            <span class="badge doc" *ngIf="p.requiresDocument">Doc Required</span>
-          </div>
-          <div class="card-stats-row">
-            <span class="stat"><span class="lbl">Annual Quota:</span> <span class="val">{{ p.annualQuota
-                }}d</span></span>
-            <span class="stat"><span class="lbl">Carry Forward:</span> <span class="val">{{ p.carryForward
-                }}d</span></span>
-            <span class="stat"><span class="lbl">Max Consecutive:</span> <span class="val">{{ p.maxConsecutive
-                }}d</span></span>
-            <span class="stat"><span class="lbl">Notice:</span> <span class="val">{{ p.noticeRequired }}d</span></span>
-          </div>
+    <!-- ================= ADD MODE ================= -->
+    <div class="policy-card" *ngIf="isAdding">
+      <div class="edit-mode">
+        <div class="input-group" style="margin-bottom: 16px;">
+          <label>Policy Name</label>
+          <input type="text" [(ngModel)]="editForm.type" class="form-input" placeholder="e.g. Sick Leave">
         </div>
-
-        <button class="btn-edit" (click)="startEdit(p)">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
-          </svg>
-          Edit
-        </button>
-      </div>
-
-      <!-- ================= EDIT MODE ================= -->
-      <div class="edit-mode" *ngIf="editingId === p.id">
-        <h3 class="policy-title">{{ p.type }}</h3>
 
         <div class="form-grid">
           <div class="input-group">
@@ -118,7 +96,106 @@
         </div>
 
         <div class="edit-actions">
-          <button class="btn-save" (click)="saveEdit()">
+          <button class="btn-save" (click)="savePolicy()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+              <polyline points="17 21 17 13 7 13 7 21" />
+              <polyline points="7 3 7 8 15 8" />
+            </svg>
+            Save Policy
+          </button>
+          <button class="btn-cancel" (click)="cancelEdit()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="policy-card" *ngFor="let p of policies">
+
+      <!-- ================= VIEW MODE ================= -->
+      <div class="view-mode" *ngIf="editingId !== p.id">
+        <div class="view-content">
+          <div class="card-header-row">
+            <h3 class="policy-title">{{ p.type }}</h3>
+            <span class="badge paid" *ngIf="p.paid">Paid</span>
+            <span class="badge doc" *ngIf="p.requiresDocument">Doc Required</span>
+          </div>
+          <div class="card-stats-row">
+            <span class="stat"><span class="lbl">Annual Quota:</span> <span class="val">{{ p.annualQuota
+                }}d</span></span>
+            <span class="stat"><span class="lbl">Carry Forward:</span> <span class="val">{{ p.carryForward
+                }}d</span></span>
+            <span class="stat"><span class="lbl">Max Consecutive:</span> <span class="val">{{ p.maxConsecutive
+                }}d</span></span>
+            <span class="stat"><span class="lbl">Notice:</span> <span class="val">{{ p.noticeRequired }}d</span></span>
+          </div>
+        </div>
+
+        <div class="action-buttons-container" style="display: flex; gap: 8px;" *ngIf="isAdminOrHR">
+          <button class="btn-edit" (click)="startEdit(p)">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+            </svg>
+            Edit
+          </button>
+          <button class="btn-delete" (click)="deletePolicy(p.id)" style="color: #ef4444; border: 1px solid #fee2e2; background: #fef2f2; display: inline-flex; align-items: center; justify-content: center; padding: 0.5rem 1rem; border-radius: 8px; font-weight: 500; cursor: pointer; transition: all 0.2s; font-size: 0.875rem;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width: 1rem; height: 1rem; margin-right: 0.5rem;">
+              <path d="M3 6h18" />
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            </svg>
+            Delete
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= EDIT MODE ================= -->
+      <div class="edit-mode" *ngIf="editingId === p.id">
+        <div class="input-group" style="margin-bottom: 16px;">
+          <label>Policy Name</label>
+          <input type="text" [(ngModel)]="editForm.type" class="form-input" placeholder="e.g. Sick Leave">
+        </div>
+
+        <div class="form-grid">
+          <div class="input-group">
+            <label>Annual Quota (days)</label>
+            <input type="number" [(ngModel)]="editForm.annualQuota" class="form-input">
+          </div>
+          <div class="input-group">
+            <label>Carry Forward (days)</label>
+            <input type="number" [(ngModel)]="editForm.carryForward" class="form-input">
+          </div>
+          <div class="input-group">
+            <label>Max Consecutive Days</label>
+            <input type="number" [(ngModel)]="editForm.maxConsecutive" class="form-input">
+          </div>
+          <div class="input-group">
+            <label>Notice Required (days)</label>
+            <input type="number" [(ngModel)]="editForm.noticeRequired" class="form-input">
+          </div>
+        </div>
+
+        <div class="toggles-row">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="editForm.paid">
+            <span>Paid Leave</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="editForm.requiresDocument">
+            <span>Requires Document</span>
+          </label>
+        </div>
+
+        <div class="edit-actions">
+          <button class="btn-save" (click)="savePolicy()">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />

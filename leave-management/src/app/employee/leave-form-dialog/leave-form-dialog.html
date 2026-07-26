@@ -13,9 +13,11 @@
             <div class="form-group">
                 <label>Leave Type <span class="required">*</span></label>
                 <select formControlName="leaveType" class="form-control"
-                    [class.placeholder-text]="leaveForm.get('leaveType')?.value === ''">
-                    <option value="" disabled>Select leave type</option>
-                    <option *ngFor="let type of leaveTypes" [value]="type">{{type}}</option>
+                    [class.placeholder-text]="leaveForm.get('leaveType')?.value === ''"
+                    [attr.disabled]="isLoadingPolicies ? true : null">
+                    <option *ngIf="isLoadingPolicies" value="" disabled>Loading policies...</option>
+                    <option *ngIf="!isLoadingPolicies" value="" disabled>Select leave type</option>
+                    <option *ngFor="let policy of leavePolicies" [value]="policy.type">{{policy.type}}</option>
                 </select>
             </div>
 
@@ -48,16 +50,31 @@
             </div>
 
             <div class="form-group">
-                <label>Supporting Document <span class="optional">(optional)</span></label>
-                <div class="file-upload-zone">
+                <label>Supporting Document 
+                    <span class="required" *ngIf="isDocumentMandatory">*</span>
+                    <span class="optional" *ngIf="!isDocumentMandatory">(optional)</span>
+                </label>
+                
+                <div class="file-upload-zone" style="position: relative; overflow: hidden; cursor: pointer;" *ngIf="!selectedFile">
                     <mat-icon>file_upload</mat-icon>
                     <p>Click to upload PDF or image</p>
+                    <input #fileUpload type="file" (change)="onFileSelected($event)" style="position: absolute; top: 0; right: 0; min-width: 100%; min-height: 100%; font-size: 100px; text-align: right; filter: alpha(opacity=0); opacity: 0; outline: none; background: white; cursor: inherit; display: block;">
+                </div>
+
+                <div class="file-preview-zone" *ngIf="selectedFile" style="display: flex; align-items: center; justify-content: space-between; padding: 12px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px;">
+                    <div style="display: flex; align-items: center; gap: 8px; overflow: hidden;">
+                        <mat-icon style="color: #6366f1;">insert_drive_file</mat-icon>
+                        <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; color: #374151;">{{ selectedFile.name }}</span>
+                    </div>
+                    <button type="button" (click)="removeFile()" style="background: none; border: none; cursor: pointer; color: #ef4444; display: flex; align-items: center; justify-content: center; padding: 4px;" title="Remove file">
+                        <mat-icon style="font-size: 20px; width: 20px; height: 20px;">close</mat-icon>
+                    </button>
                 </div>
             </div>
 
             <div class="dialog-actions">
                 <button type="button" class="btn-cancel" (click)="onCancel()">Cancel</button>
-                <button type="submit" class="btn-submit" [disabled]="leaveForm.invalid">Submit Request</button>
+                <button type="submit" class="btn-submit" [disabled]="isFormInvalid">Submit Request</button>
             </div>
 
         </form>

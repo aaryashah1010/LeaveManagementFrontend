@@ -13,9 +13,9 @@
 
     <!-- Filters & Search Section -->
     <div class="filters-section" style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
-        <input type="text" [(ngModel)]="searchTerm" placeholder="Search by Name or ID..." style="padding: 8px; border-radius: 4px; border: 1px solid #ccc; flex: 1; min-width: 200px;">
+        <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="applyFilters()" placeholder="Search by Name or ID..." style="padding: 8px; border-radius: 4px; border: 1px solid #ccc; flex: 1; min-width: 200px;">
         
-        <select [(ngModel)]="departmentFilter" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+        <select [(ngModel)]="departmentFilter" (ngModelChange)="applyFilters()" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
             <option value="">All Departments</option>
             <option value="Engineering">Engineering</option>
             <option value="Marketing">Marketing</option>
@@ -23,7 +23,7 @@
             <option value="Finance">Finance</option>
         </select>
         
-        <select [(ngModel)]="leaveTypeFilter" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+        <select [(ngModel)]="leaveTypeFilter" (ngModelChange)="applyFilters()" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
             <option value="">All Leave Types</option>
             <option value="Annual Leave">Annual Leave</option>
             <option value="Sick Leave">Sick Leave</option>
@@ -32,7 +32,7 @@
             <option value="Unpaid Leave">Unpaid Leave</option>
         </select>
         
-        <select [(ngModel)]="sortBy" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+        <select [(ngModel)]="sortBy" (ngModelChange)="applyFilters()" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
             <option value="appliedDate">Sort by Applied Date</option>
             <option value="startDate">Sort by Start Date</option>
             <option value="name">Sort by Name</option>
@@ -110,12 +110,16 @@
 
             <div class="card-footer">
                 <div class="action-buttons">
-                    <button class="btn-approve" (click)="approveLeave(req.id)">
+                    <button class="btn-approve" (click)="onStatusChange(req, 'Approved')">
                         <mat-icon>check_circle_outline</mat-icon> Approve
                     </button>
 
+                    <a *ngIf="req.document_url" [href]="backendBaseUrl + '/uploads/' + req.document_url" target="_blank" class="btn-view-doc">
+                        <mat-icon>attachment</mat-icon> View Document
+                    </a>
+
                     <button class="btn-reject"
-                        (click)="req.showCommentBox ? rejectLeave(req, req.managerComment || '') : toggleComment(req)">
+                        (click)="req.showCommentBox ? onStatusChange(req, 'Rejected', req.managerComment) : toggleComment(req)">
                         <mat-icon>highlight_off</mat-icon> Reject
                     </button>
 

@@ -1,8 +1,21 @@
-<h2 mat-dialog-title style="font-weight: 600; font-size: 1.1rem;">{{ data.title }}</h2>
+<h2 mat-dialog-title>{{ data.title }}</h2>
+
 <mat-dialog-content>
-  <p style="color: var(--muted-foreground); font-size: 0.9rem;">{{ data.message }}</p>
+  <p class="dialog-message">{{ data.message }}</p>
+  
+  <div class="password-block" *ngIf="data.mode === 'info' && data.passwordToCopy">
+    <input readonly [value]="data.passwordToCopy" #passwordInput (click)="passwordInput.select()">
+    <button mat-icon-button (click)="copyPassword(passwordInput)" matTooltip="Copy">
+      <mat-icon>content_copy</mat-icon>
+    </button>
+  </div>
 </mat-dialog-content>
-<mat-dialog-actions align="end" style="padding-bottom: 1rem; padding-right: 1.5rem;">
-  <button mat-button (click)="onCancel()" style="color: var(--muted-foreground);">Cancel</button>
-  <button mat-button (click)="onConfirm()" style="background: #ef4444; color: white; border-radius: 6px; padding: 0 1rem; font-weight: 500;">Delete</button>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()" class="btn-cancel">
+    {{ data.mode === 'info' ? 'Close' : 'Cancel' }}
+  </button>
+  <button mat-button (click)="onConfirm()" *ngIf="data.mode === 'danger'" class="btn-danger">
+    Delete
+  </button>
 </mat-dialog-actions>
